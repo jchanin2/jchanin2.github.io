@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Test — The Missing Points</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨</text></svg>">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Avenir Next", system-ui, sans-serif; color: #1f1a14; background: #ece8dd; font-size: 11.5pt; line-height: 1.35; }
+    .toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; background: #1d2b2a; color: #f1dfae; padding: 9px; font-size: 0.85rem; }
+    .toolbar button { font: inherit; font-weight: 700; cursor: pointer; border: none; border-radius: 7px; padding: 7px 16px; }
+    .tb-print { background: #d7263d; color: #fff; } .tb-new { background: transparent; color: #f1dfae; border: 1px dashed #f1dfae !important; }
+    .page { background: #fff; max-width: 8.2in; margin: 16px auto; padding: 0.5in 0.6in; box-shadow: 0 4px 22px rgba(0,0,0,0.15); }
+    .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2.5px solid #1f1a14; padding-bottom: 5px; }
+    h1 { font-size: 1.3rem; } .meta { font-size: 0.8rem; color: #666; }
+    .name { margin: 8px 0; font-size: 0.95rem; }
+    .rules { border: 2px solid #1f1a14; border-radius: 8px; padding: 7px 12px; font-size: 0.9rem; margin-bottom: 6px; }
+    .rules b { color: #a81c2e; }
+    .q { break-inside: avoid; padding: 10px 0 6px; border-bottom: 1px solid #ddd; }
+    .qn { display: inline-block; background: #1f1a14; color: #fff; font-weight: 800; border-radius: 12px; padding: 0 9px; margin-right: 6px; font-size: 0.85rem; }
+    .qp { float: right; font-weight: 700; color: #555; }
+    .space { border-left: 1.5px dashed #ccc; margin: 6px 0 4px 0.3in; }
+    .ans { margin-top: 4px; } .blank { display: inline-block; border-bottom: 1.5px solid #1f1a14; width: 2.2in; }
+    .check { font-size: 0.78rem; color: #555; margin-top: 4px; } .box { display: inline-block; width: 0.14in; height: 0.14in; border: 1.3px solid #555; border-radius: 2px; vertical-align: -1px; margin: 0 3px 0 10px; }
+    .opts div { margin: 3px 0 3px 0.3in; } .ob { display: inline-block; width: 0.17in; height: 0.17in; border: 1.5px solid #1f1a14; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+    .shapes { font-size: 1.5rem; letter-spacing: 4px; text-align: center; line-height: 1.2; }
+    table.g { border-collapse: collapse; margin: 6px auto; } table.g th { font-size: 0.82rem; padding: 3px 10px; } table.g td { min-width: 0.9in; height: 0.36in; text-align: center; font-weight: 700; }
+    table.g.table th { border-bottom: 2px solid #1f1a14; } table.g.table td { border-bottom: 1px solid #999; } table.g.table td + td, table.g.table th + th { border-left: 1.5px solid #1f1a14; }
+    table.g.dnl th { text-align: right; } table.g.dnl td { border-top: 2px solid #1f1a14; vertical-align: top; position: relative; padding-top: 8px; }
+    table.g.dnl td::before { content: ''; position: absolute; top: -6px; left: 50%; width: 1.5px; height: 10px; background: #1f1a14; }
+    .key-page { page-break-before: always; } .k { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid #ddd; font-size: 0.92rem; }
+    .k .m { margin-left: 0.3in; color: #2d3a66; } .k .r { margin-left: 0.3in; color: #a81c2e; font-size: 0.85rem; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .page { box-shadow: none; margin: 0 auto; padding: 0.2in 0.3in; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="tb-print" onclick="window.print()">🖨 Print (answer key + rubric on the last page)</button>
+    <button class="tb-new" onclick="newSheet()">↻ New version</button>
+    <span>Same version number = same problems, so the key always matches.</span>
+  </div>
+  <div class="page" id="sheet"></div>
+  <div class="page key-page" id="key"></div>
+  <script src="items.js"></script>
+  <script>
+    function seedFromUrl() { const m = location.search.match(/seed=(\d+)/); return m ? +m[1] : 1000 + Math.floor(Math.random() * 9000); }
+    function gridHTML(g) {
+      const cell = v => '<td>' + (typeof v === 'number' ? fmt(v) : '') + '</td>';
+      let h = '<table class="g ' + g.kind + '">';
+      if (g.kind === 'table') { h += '<tr>' + g.rowLabels.map(l => '<th>' + l + '</th>').join('') + '</tr>'; g.cols.forEach(c => { h += '<tr>' + c.map(cell).join('') + '</tr>'; }); }
+      else g.rowLabels.forEach((l, r) => { h += '<tr><th>' + l + '</th>' + g.cols.map(c => cell(c[r])).join('') + '</tr>'; });
+      return h + '</table>';
+    }
+    function rubric(it) {
+      if (it.type === 'multi') return 'Each statement marked correctly earns credit.';
+      if (it.type === 'explain') return '1 pt for the claim, 1 pt for numbers that prove it.';
+      const parts = [];
+      (it.selects || []).forEach(() => parts.push('1 pt per step of reasoning shown (arrows like ÷ 2 count)'));
+      (it.fields || []).forEach((f, i, a) => { parts.push((i === a.length - 1 ? 'answer' : 'work line') + ' ' + f.pts + (f.units ? ' + label ' + f.lpts : '')); });
+      if (it.grid) parts.push('table / number line values ' + it.grid.pts);
+      return [...new Set(parts)].join(' · ');
+    }
+    function build(seed) {
+      const items = buildRetake(makeRng(seed));
+      const total = items.reduce((s, it) => s + itemPoints(it), 0);
+      let h = '<div class="head"><h1>Unit 2 Mid-Unit Practice Test</h1><span class="meta">Version ' + seed + ' · ' + total + ' points</span></div>' +
+        '<div class="name">Name: ______________________ &nbsp; Date: ____________ &nbsp; Score: ______ / ' + total + '</div>' +
+        '<div class="rules">Full credit needs three things: <b>① the work</b> (every step, with arrows on tables), <b>② the answer</b> (boxed), and <b>③ the label</b> ($, minutes, marbles, %…). Before you move on, check all three boxes under each question.</div>';
+      let k = '<div class="head"><h1>Answer Key &amp; Rubric</h1><span class="meta">Version ' + seed + '</span></div>';
+      items.forEach(it => {
+        const p = itemPoints(it);
+        h += '<div class="q"><span class="qp">(' + p + ')</span><span class="qn">' + it.qnum + '</span>' +
+          (it.type === 'explain' ? it.prompt.replace(/Pick the answer that earns <b>full credit<\/b>\./, 'Explain your reasoning.') : it.prompt) + (it.visual && it.type === 'multi' ? it.visual : '');
+        if (it.type === 'multi') h += '<div class="opts">' + it.options.map((o, i) => '<div><span class="ob"></span>' + String.fromCharCode(65 + i) + '. ' + o.html + '</div>').join('') + '</div>';
+        if (it.grid) h += gridHTML(it.grid);
+        if (it.selects) h += '<div class="ans"><i>Show your reasoning next to the table (what did you do to BOTH numbers?).</i></div>';
+        if (it.printSpace) h += '<div class="space" style="height:' + (it.printSpace * 0.32) + 'in"></div>';
+        if (it.fields) h += '<div class="ans">Answer: <span class="blank"></span></div>';
+        if (it.type !== 'multi') h += '<div class="check"><span class="box"></span>work shown<span class="box"></span>answer boxed<span class="box"></span>label / units</div>';
+        h += '</div>';
+        k += '<div class="k"><b>' + it.qnum + '.</b> (' + p + ' pts) ' +
+          (it.type === 'multi' ? 'True: <b>' + it.options.map((o, i) => o.ok ? String.fromCharCode(65 + i) : '').filter(Boolean).join(', ') + '</b>' : '') +
+          it.model.map(l => '<div class="m">' + l + '</div>').join('') + '<div class="r">Rubric: ' + rubric(it) + '</div></div>';
+      });
+      document.getElementById('sheet').innerHTML = h;
+      document.getElementById('key').innerHTML = k;
+      history.replaceState(null, '', '?seed=' + seed);
+      document.title = 'Practice Test v' + seed;
+    }
+    function newSheet() { build(1000 + Math.floor(Math.random() * 9000)); scrollTo(0, 0); }
+    build(seedFromUrl());
+  </script>
+</body>
+</html>

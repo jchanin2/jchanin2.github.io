@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Missing Points — Muffin's Mystery Agency</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <button id="btn-mute" class="sfx-toggle" title="Sound">🔉</button>
+
+  <!-- MENU -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu">
+      <div class="menu-head">
+        <div id="menu-muffin" class="menu-muffin"></div>
+        <div>
+          <div class="agency">MUFFIN'S MYSTERY AGENCY · CASE #67</div>
+          <h1>The Missing <span>Points</span></h1>
+          <p class="sub">Eleven points vanished from a math test. The numbers were mostly right — so where did the points go? Detective Muffin suspects three culprits: <b>missing labels</b>, <b>missing work</b>, and <b>rushed arithmetic</b>.</p>
+        </div>
+      </div>
+      <div id="case-list" class="case-list"></div>
+      <div class="menu-foot">
+        <button id="btn-print" class="btn btn-ghost">🖨 Printable practice test (paper, like the real one)</button>
+        <a href="../#grade6" class="link">← Back to Math Games</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div id="screen-play" class="screen">
+    <div class="top">
+      <button id="btn-back" class="btn-nav" title="Back to the case board">←</button>
+      <span id="case-title" class="case-title"></span>
+      <div class="hud"><span class="hud-l">POINTS</span><span id="hud-score" class="hud-score">0 / 0</span><span id="hud-pct" class="hud-pct"></span></div>
+    </div>
+    <div id="pips" class="pips"></div>
+    <div class="sheet">
+      <div class="q-head"><span id="q-tag" class="q-tag"></span><span id="q-rubric" class="q-rubric"></span></div>
+      <div id="q-prompt" class="q-prompt"></div>
+      <div id="q-visual"></div>
+      <div id="q-body" class="q-body"></div>
+      <div id="q-model" class="q-model" style="display:none;"></div>
+    </div>
+    <div class="dock">
+      <div id="fb" class="fb"></div>
+      <div class="dock-btns">
+        <button id="btn-show" class="btn btn-ghost" style="display:none;">Show me</button>
+        <button id="btn-check" class="btn btn-red">Check ✓</button>
+        <button id="btn-next" class="btn btn-go" style="display:none;">Next →</button>
+      </div>
+      <div class="kbd"><b>Tab</b> next box · <b>Enter</b> check</div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="results">
+      <div id="res-stamp" class="res-stamp"></div>
+      <h2 id="res-title"></h2>
+      <div class="res-grade"><span id="res-letter" class="res-letter"></span><div><b id="res-pct"></b><span id="res-pts"></span></div></div>
+      <div id="res-compare" class="res-compare"></div>
+      <h3>Where the points went</h3>
+      <div id="res-lost" class="res-lost"></div>
+      <p id="res-verdict" class="res-verdict"></p>
+      <div class="res-btns">
+        <button id="btn-again" class="btn btn-red">New version of this case</button>
+        <button id="btn-menu" class="btn btn-ghost">Case board</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="items.js?v=1"></script>
+  <script src="sfx.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>

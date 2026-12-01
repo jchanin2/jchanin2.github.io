@@ -258,3 +258,8 @@ body {
   .game-cards { flex-direction: column; align-items: center; }
   .game-card { width: 100%; max-width: 360px; }
 }
+
+.card-tag.missingpoints {
+  background: #d7263d;
+  color: #fff;
+}
