@@ -7,7 +7,7 @@ const SFX = {
   master: null,
   KEY: 'nightfall_volume',
   OLD_MUTE_KEY: 'nightfall_muted',
-  LEVELS: { loud: 0.7, soft: 0.35, off: 0 },
+  LEVELS: { loud: 0.4, soft: 0.15, off: 0 },
   CYCLE: ['soft', 'off', 'loud'],
   ICONS: { loud: '🔊', soft: '🔉', off: '🔇' },
   level: 'soft',

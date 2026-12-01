@@ -150,7 +150,7 @@ table.mini { border-collapse: collapse; } table.mini td { border: 1.5px solid #2
 .res-letter { font-family: var(--hand); font-size: 4.2rem; line-height: 1; color: var(--red); border: 4px solid var(--red); border-radius: 50%; width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; transform: rotate(-8deg); animation: stamp 0.4s cubic-bezier(.2,1.6,.5,1); }
 .res-letter.gA, .res-letter.gB { color: var(--green); border-color: var(--green); }
 @keyframes stamp { from { transform: rotate(-8deg) scale(2.2); opacity: 0; } to { transform: rotate(-8deg) scale(1); opacity: 1; } }
-.res-grade div { text-align: left; } .res-grade b { display: block; font-size: 2rem; line-height: 1; } .res-grade span { font-size: 0.85rem; color: var(--dim); }
+.res-grade div { text-align: left; } .res-grade div b { display: block; font-size: 2rem; line-height: 1; } .res-grade div span { font-size: 0.85rem; color: var(--dim); }
 .res-compare { font-size: 0.95rem; margin-bottom: 10px; } .up { color: var(--green); font-weight: 800; } .down { color: var(--red); font-weight: 800; }
 .results h3 { font-family: var(--type); font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 6px; }
 .lost-row { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; margin-bottom: 4px; }

@@ -106,7 +106,7 @@ function unitPriceScale(rng) {
 // "Elena rode 2 miles in 10 minutes. Complete the table." — with the reasoning the teacher asked for
 function speedTable(rng) {
   const who = pick(rng, ['Elena', 'Noah', 'Priya', 'Andre']);
-  let d, k; do { d = ri(rng, 2, 4); k = pick(rng, [4, 5, 6, 8]); } while (d === k);
+  let d, k; do { d = ri(rng, 2, 4); k = pick(rng, [4, 5, 10, 8]); } while (d === k);
   const t = d * k;
   return {
     type: 'work', tag: 'Table + reasoning', cat: 'test',
@@ -277,10 +277,12 @@ function pctWhole(rng, P) {
   return it;
 }
 // "5 is what percentage of 20?"
-function whatPct(rng) {
-  const [a, b, p] = pick(rng, [[5, 20, 25], [3, 30, 10], [6, 8, 75], [20, 5, 400], [12, 24, 50], [9, 12, 75], [7, 70, 10], [15, 10, 150], [6, 24, 25], [30, 40, 75]]);
+const WHAT_PCT = [[5, 20, 25], [3, 30, 10], [6, 8, 75], [20, 5, 400], [12, 24, 50], [9, 12, 75], [7, 70, 10], [15, 10, 150], [6, 24, 25], [30, 40, 75]];
+function whatPct(rng, avoid) {
+  let a, b, p;
+  do { [a, b, p] = pick(rng, WHAT_PCT); } while (avoid && avoid.key === a + '/' + b);
   return {
-    type: 'work', tag: 'What percentage?', cat: 'percent',
+    type: 'work', tag: 'What percentage?', cat: 'percent', key: a + '/' + b,
     prompt: '<b>' + a + '</b> is what percentage of <b>' + b + '</b>?',
     fields: [F('Answer', p, unitOpts(rng, PCT, [USD, 'times', 'tenths']), PCT, 1, 0.5)],
     model: [a + ' out of ' + b + ' = ' + a + '/' + b + ' = ' + (a / gcd(a, b)) + '/' + (b / gcd(a, b)), 'Answer: <b>' + p + '%</b>' + (p > 100 ? '  (more than 100% because ' + a + ' is bigger than ' + b + ')' : '')],
@@ -288,7 +290,7 @@ function whatPct(rng) {
   };
 }
 function couponSave(rng) {
-  const P = pick(rng, [10, 25, 50, 20]), N = P === 25 ? pick(rng, [24, 36, 48, 60]) : pick(rng, [15, 30, 45, 80]);
+  const P = pick(rng, [10, 25, 20, 75]), N = P === 25 || P === 75 ? pick(rng, [24, 36, 48, 60]) : pick(rng, [15, 30, 45, 80]);
   const save = r2(N * P / 100), units = unitOpts(rng, USD, [PCT, 'coupons', 'cents (¢)']);
   return {
     type: 'work', tag: 'Coupons', cat: 'percent',
@@ -367,7 +369,11 @@ const CASES = [
   { id: 'work', name: 'Show Your Work', icon: '🔎', blurb: 'The test skills, graded by the rubric: work, answer AND label.',
     build(rng) { const mix = pick(rng, MIXES); return [unitPricePer(rng), unitPriceScale(rng), speedTable(rng), marbles(rng), paint(rng), dnl(rng, mix), mixTable(rng, mix), mixExplain(rng, mix)]; } },
   { id: 'percent', name: 'The Percent Files', icon: '％', blurb: 'This week\'s new material: 10%, 25%, 50%, 75% and coupons.',
-    build(rng) { return [pctOf(rng, 50), pctOf(rng, 25), pctOf(rng, 10), pctOf(rng, 75), pctWhole(rng, 50), pctWhole(rng, 25), pctWhole(rng, 10), pctWhole(rng, 75), whatPct(rng), whatPct(rng), couponSave(rng), couponPct(rng), reverse10(rng), gradeItem(10)]; } },
+    build(rng) {
+      const w1 = whatPct(rng), w2 = whatPct(rng, w1);   // two different "what percentage?" questions
+      return [pctOf(rng, 50), pctOf(rng, 25), pctOf(rng, 10), pctOf(rng, 75), pctWhole(rng, 50), pctWhole(rng, 25), pctWhole(rng, 10), pctWhole(rng, 75),
+        w1, w2, couponSave(rng), couponPct(rng), reverse10(rng), gradeItem(10)];
+    } },
   { id: 'retake', name: 'The Retake', icon: '📝', blurb: 'A full practice test, same shape as the real one. Beat 67%.',
     build(rng) { return buildRetake(rng); } }
 ];
