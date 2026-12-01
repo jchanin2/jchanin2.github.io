@@ -114,8 +114,8 @@ function speedTable(rng) {
     grid: { kind: 'table', mode: 'fixed', rowLabels: ['distance traveled (miles)', 'elapsed time (minutes)'], pts: 2,
       cols: [[d, t], [1, { a: k }], [{ a: 1 / k, show: '1/' + k }, 1]] },
     selects: [
-      selectStep(rng, 'Row 1 → Row 2: I', 'divided both numbers by ' + d, ['multiplied both numbers by ' + d, 'subtracted ' + (d - 1) + ' from both numbers', 'divided both numbers by ' + k]),
-      selectStep(rng, 'Row 2 → Row 3: I', 'divided both numbers by ' + k, ['multiplied both numbers by ' + k, 'subtracted ' + (k - 1) + ' from both numbers', 'divided both numbers by ' + d])
+      selectStep(rng, 'Row 1 → Row 2: I', 'divided both by ' + d, ['multiplied both by ' + d, 'subtracted ' + (d - 1) + ' from both', 'divided both by ' + k]),
+      selectStep(rng, 'Row 2 → Row 3: I', 'divided both by ' + k, ['multiplied both by ' + k, 'subtracted ' + (k - 1) + ' from both', 'divided both by ' + d])
     ],
     model: ['Row 2: ÷ ' + d + ' on both sides → 1 mile : ' + k + ' minutes', 'Row 3: ÷ ' + k + ' on both sides → ' + '1/' + k + ' mile : 1 minute', 'Draw the arrows (÷ ' + d + ', ÷ ' + k + ') next to the table — that IS the reasoning.'],
     printSpace: 1
@@ -147,7 +147,7 @@ function paint(rng) {
     prompt: 'A mixture of ' + mix + ' paint contains <b>' + p * m + ' teaspoons of ' + c1 + '</b> paint and <b>' + q * m + ' teaspoons of ' + c2 + '</b> paint. To make the same shade using <b>' + p * n + ' teaspoons of ' + c1 + '</b>, how much ' + c2 + ' paint do you need?',
     grid: { kind: 'table', mode: 'fixed', rowLabels: [c1 + ' paint (tsp)', c2 + ' paint (tsp)'], pts: 1,
       cols: [[p * m, q * m], [p, { a: q }], [p * n, { a: q * n }]] },
-    selects: [selectStep(rng, 'Row 1 → Row 2: I', 'divided both numbers by ' + m, ['subtracted ' + (p * m - p) + ' from both numbers', 'multiplied both numbers by ' + m, 'added ' + m + ' to both numbers'])],
+    selects: [selectStep(rng, 'Row 1 → Row 2: I', 'divided both by ' + m, ['subtracted ' + (p * m - p) + ' from both', 'multiplied both by ' + m, 'added ' + m + ' to both'])],
     fields: [F('Answer: ' + c2 + ' paint needed', q * n, units, 'teaspoons', 1, 0.5)],
     model: [p * m + ' : ' + q * m + '  → ÷ ' + m + ' →  ' + p + ' : ' + q, p + ' : ' + q + '  → × ' + n + ' →  ' + p * n + ' : ' + q * n, 'Answer: <b>' + q * n + ' teaspoons of ' + c2 + ' paint</b>'],
     printSpace: 2
@@ -343,7 +343,7 @@ const RED_PEN = [
     why: '“How do you know?” A claim needs numbers: A is 6 : 9 and B is 6 : 8 — same mix, B has less water.' },
   { prompt: 'Create a table of equivalent ratios for 2 cups of flour to 5 cups of milk.', pts: 2, paper: ['<table class="mini"><tr><td>2</td><td>5</td></tr><tr><td>4</td><td>10</td></tr><tr><td>6</td><td>15</td></tr></table>'], boxed: null, flaw: 'units',
     why: 'The numbers are right, but which column is flour and which is milk? Tables and number lines need labels too.' },
-  { prompt: 'A $40 video game is 25% off. How much money do you save?', pts: 2, paper: ['25% = 1/4', '40 ÷ 4 = 10'], boxed: '10%', flaw: 'units',
+  { prompt: 'A $40 video game is 25% off. How much money do you save?', pts: 2, paper: ['25% = 1/4', '40 ÷ 4 = 10'], boxed: '10%', flaw: 'units', also: ['question'],
     why: 'You save $10, not 10%. A wrong label is as bad as no label — the question asked for money.', fix: F('Write the full-credit answer', 10, [USD, PCT, 'games'], USD, 0.5, 0.5) },
   { prompt: '35 is 10% of what number?', pts: 2, paper: ['10% is 1/10, so multiply by 10', '35 × 10 = 3,500'], boxed: '3,500', flaw: 'arith',
     why: 'Right idea, one zero too many: 35 × 10 = 350. Count the zeros.', fix: F('Write the correct answer', 350, null, null, 1) },
@@ -354,9 +354,11 @@ const RED_PEN = [
   { prompt: '6 is what percentage of 8?', pts: 2, paper: [], boxed: '75%', flaw: 'reasoning',
     why: 'Correct and labeled — but no work. One line would do it: 6/8 = 3/4 = 75%.', fix: F('Show the work:  6/8 = 3/___', 4, null, null, 1) }
 ];
-function gradeItem(i) {
-  const g = RED_PEN[i];
-  return { type: 'grade', tag: 'Red pen', cat: i >= 7 ? 'percent' : 'test', prompt: g.prompt, pts: g.pts, paper: g.paper, boxed: g.boxed, flaw: g.flaw, why: g.why, fix: g.fix || null,
+function gradeItem(i, rng) {
+  let g = RED_PEN[i];
+  // shuffle the label choices so the right one isn't always first
+  if (rng && g.fix && g.fix.units) g = Object.assign({}, g, { fix: Object.assign({}, g.fix, { units: shuffled(rng, g.fix.units) }) });
+  return { type: 'grade', tag: 'Red pen', cat: i >= 7 ? 'percent' : 'test', prompt: g.prompt, pts: g.pts, paper: g.paper, boxed: g.boxed, flaw: g.flaw, also: g.also || null, why: g.why, fix: g.fix || null,
     model: [g.why], printSpace: 0 };
 }
 
@@ -365,14 +367,14 @@ function gradeItem(i) {
 // ============================================================
 const CASES = [
   { id: 'redpen', name: 'The Red Pen', icon: '🖍️', blurb: 'You are the teacher. Eight answers lost points — find out why.',
-    build(rng) { return [0, 1, 4, 2, 3, 5, 6, 7].map(gradeItem); } },
+    build(rng) { return [0, 1, 4, 2, 3, 5, 6, 7].map(i => gradeItem(i, rng)); } },
   { id: 'work', name: 'Show Your Work', icon: '🔎', blurb: 'The test skills, graded by the rubric: work, answer AND label.',
     build(rng) { const mix = pick(rng, MIXES); return [unitPricePer(rng), unitPriceScale(rng), speedTable(rng), marbles(rng), paint(rng), dnl(rng, mix), mixTable(rng, mix), mixExplain(rng, mix)]; } },
   { id: 'percent', name: 'The Percent Files', icon: '％', blurb: 'This week\'s new material: 10%, 25%, 50%, 75% and coupons.',
     build(rng) {
       const w1 = whatPct(rng), w2 = whatPct(rng, w1);   // two different "what percentage?" questions
       return [pctOf(rng, 50), pctOf(rng, 25), pctOf(rng, 10), pctOf(rng, 75), pctWhole(rng, 50), pctWhole(rng, 25), pctWhole(rng, 10), pctWhole(rng, 75),
-        w1, w2, couponSave(rng), couponPct(rng), reverse10(rng), gradeItem(10)];
+        w1, w2, couponSave(rng), couponPct(rng), reverse10(rng), gradeItem(10, rng)];
     } },
   { id: 'retake', name: 'The Retake', icon: '📝', blurb: 'A full practice test, same shape as the real one. Beat 67%.',
     build(rng) { return buildRetake(rng); } }

@@ -131,6 +131,7 @@ function loadItem() {
   $('q-visual').innerHTML = it.visual || '';
   $('q-model').style.display = 'none';
   const body = $('q-body');
+  body.classList.remove('locked');
   body.innerHTML = '';
   Game.ctrl = RENDER[it.type](it, body);
   setFb('', '');
@@ -162,7 +163,12 @@ function setFb(html, kind) { const f = $('fb'); f.innerHTML = html; f.className 
 function handleCheck() {
   if (Game.screen !== 'play' || Game.cur.solved) return;
   const it = Game.items[Game.idx], res = Game.ctrl.check();
-  if (res.incomplete) { SFX.play('soft'); setFb(res.incomplete, 'soft'); return; }
+  if (res.incomplete) {
+    SFX.play('soft'); setFb(res.incomplete, 'soft');
+    const blank = [...$('q-body').querySelectorAll('input')].find(i => !i.value.trim());
+    if (blank) blank.focus({ preventScroll: true });
+    return;
+  }
   const phase = res.phase || 0;
   let scoreLine = '';
   if (!Game.cur.scored[phase]) {     // only the FIRST check of each phase counts, like a real test
@@ -195,11 +201,16 @@ function handleCheck() {
   sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
   setFb(scoreLine + wrong.slice(0, 3).map(p => '✗ ' + p.msg).join('<br>') + (wrong.length > 3 ? '<br>…and ' + (wrong.length - 3) + ' more in red.' : ''), 'bad');
   if (Game.cur.misses >= 2 && Game.ctrl.reveal) $('btn-show').style.display = '';
+  const bad = $('q-body').querySelector('input.bad');
+  if (bad) { bad.focus({ preventScroll: true }); bad.select(); }
 }
 
 function solved(msg) {
   const it = Game.items[Game.idx], max = itemPoints(it);
   Game.cur.solved = true;
+  Game.cur.solvedAt = Date.now();
+  $('q-body').classList.add('locked');
+  $('q-body').querySelectorAll('input').forEach(i => { i.readOnly = true; });
   const earned = Math.min(max, half(Game.cur.earned));
   Game.earned += earned;
   Game.perItem[Game.idx] = { earned, max };
@@ -217,10 +228,12 @@ function solved(msg) {
   $('btn-next').style.display = '';
   renderHud();
   setTimeout(() => $('btn-next').focus({ preventScroll: true }), 40);
+  // bring the model answer fully into view above the sticky dock
+  setTimeout(() => window.scrollTo(0, document.documentElement.scrollHeight), 60);
 }
 
 function next() {
-  if (!Game.cur.solved) return;
+  if (!Game.cur.solved || Date.now() - Game.cur.solvedAt < 450) return;
   Game.idx++;
   if (Game.idx >= Game.items.length) return finish();
   loadItem();
@@ -244,6 +257,10 @@ function finish() {
   $('res-lost').innerHTML = lost.length
     ? lost.map(k => '<div class="lost-row"><span>' + CATS[k] + '</span><span class="lost-bar"><i style="width:' + Math.min(100, Game.lost[k] / Game.max * 400) + '%"></i></span><b>−' + pts(Game.lost[k]) + '</b></div>').join('')
     : '<div class="lost-none">Nowhere. Not a single point escaped.</div>';
+  $('res-qs').innerHTML = Game.items.map((it, i) => {
+    const r = Game.perItem[i] || { earned: 0, max: itemPoints(it) };
+    return '<span class="rq ' + (r.earned >= r.max ? 'full' : r.earned > 0 ? 'part' : 'zero') + '"><b>' + (it.qnum || i + 1) + '</b> ' + pts(r.earned) + '/' + pts(r.max) + '</span>';
+  }).join('');
   const top = lost[0];
   $('res-verdict').textContent = !top ? 'Detective Muffin tips the hat. Work shown, answers labeled, arithmetic checked — do exactly this on the retake.'
     : top === 'label' ? 'Muffin\'s notes: the numbers were right, but the labels got away. Before boxing any answer, ask: “13 WHAT?”'
@@ -282,7 +299,7 @@ const RENDER = {
     (it.selects || []).forEach(s => {
       const row = el('div', 'step-row');
       row.appendChild(el('span', 'step-l', s.label));
-      const sel = unitSelect(s.options, 'choose the step…');
+      const sel = unitChips(s.options);
       row.appendChild(sel);
       body.appendChild(row);
       selParts.push({ sel, s });
@@ -302,7 +319,7 @@ const RENDER = {
         const empty = gridParts.some(p => !p.inp.value.trim()) || fieldParts.some(p => !p.inp.value.trim());
         const unlabeled = fieldParts.some(p => p.sel && p.sel.value === '') || selParts.some(p => p.sel.value === '');
         if (empty) return { incomplete: 'Fill in every box before you turn it in.' };
-        if (unlabeled) return { incomplete: '🔎 Something is missing a <b>label</b> or a <b>step</b> — on the real test that costs points. Click a label for every answer, and choose every step.' };
+        if (unlabeled) return { incomplete: '🔎 Something is missing a <b>label</b> or a <b>step</b> — on the real test that costs points. Click a label for every answer, and a step for every row.' };
         const parts = [];
         if (it.grid) {
           const g = it.grid;
@@ -428,7 +445,7 @@ const RENDER = {
       check() {
         if (phase === 0) {
           if (!chosen) return { incomplete: 'Pick a verdict first.' };
-          const ok = chosen === it.flaw;
+          const ok = chosen === it.flaw || (it.also || []).includes(chosen);
           vbtns[VERDICTS.findIndex(v => v[0] === chosen)].classList.toggle('bad', !ok);
           return { phase: 0, final: !it.fix, msg: (ok ? '🖍️ ' : '') + it.why + (it.fix ? ' <b>Now fix it.</b>' : ''),
             parts: [{ ok, pts: 1, cat: 'detective', msg: chosen === 'full' ? 'Look again — this paper would NOT get full credit.' : 'That\'s not the reason this paper ' + (it.flaw === 'full' ? 'lost points — in fact, did it lose any?' : 'lost points.') }] };
@@ -487,10 +504,14 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-print').addEventListener('click', () => window.open('practice.html', '_blank'));
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || Game.screen !== 'play') return;
-    const t = e.target;
-    if (t && t.tagName === 'BUTTON' && !t.classList.contains('btn')) return;   // let option buttons toggle normally
-    if (t && t.tagName === 'BUTTON') return;                                    // real buttons click themselves
+    const t = e.target, isBtn = t && t.tagName === 'BUTTON';
+    const choice = isBtn && t.matches('.chip, .opt, .verdict');
+    if (isBtn && !choice) { if (e.repeat) e.preventDefault(); return; }         // real buttons click themselves (once)
     e.preventDefault();
-    if (Game.cur.solved) next(); else handleCheck();
+    if (e.repeat) return;
+    if (Game.cur.solved) return next();
+    // Enter on a label / verdict / explanation that isn't picked yet picks it; otherwise Enter always means Check.
+    if (choice && !t.disabled && !t.classList.contains('on') && t.matches('.chip, .verdict, .opt.explain')) return t.click();
+    handleCheck();
   });
 });

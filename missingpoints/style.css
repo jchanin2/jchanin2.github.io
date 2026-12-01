@@ -178,3 +178,11 @@ table.mini { border-collapse: collapse; } table.mini td { border: 1.5px solid #2
 .opts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 10px; }
 @media (max-width: 760px) { .opts-grid { grid-template-columns: 1fr; } }
 .fb:empty { display: none; }
+
+/* finished question: answers freeze; results: per-question strip */
+.q-body.locked { pointer-events: none; }
+.res-qs { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-bottom: 12px; }
+.rq { font-family: var(--type); font-size: 0.78rem; font-weight: 700; color: #fff; border-radius: 6px; padding: 2px 7px; }
+.rq.full { background: var(--green); } .rq.part { background: #c98a1e; } .rq.zero { background: var(--red); }
+.step-row .chips { flex: 1; min-width: 0; }
+.step-row .chip { font-size: 0.84rem; padding: 3px 9px; }
