@@ -57,6 +57,22 @@ function unitSelect(options, placeholder) {
   s.addEventListener('change', () => s.classList.remove('ok', 'bad'));
   return s;
 }
+// Label picker: a row of one-click buttons. Exposes .value ('' or the option index) like a <select>.
+function unitChips(options) {
+  const d = el('div', 'chips');
+  let v = '';
+  options.forEach((o, i) => {
+    const b = el('button', 'chip', o);
+    b.type = 'button';
+    b.addEventListener('click', () => { d.value = String(i); d.classList.remove('ok', 'bad'); SFX.play('select'); });
+    d.appendChild(b);
+  });
+  Object.defineProperty(d, 'value', {
+    get() { return v; },
+    set(x) { v = String(x); [...d.children].forEach((b, i) => b.classList.toggle('on', String(i) === v)); }
+  });
+  return d;
+}
 function mark(e, ok) { e.classList.remove('ok', 'bad'); e.classList.add(ok ? 'ok' : 'bad'); }
 
 // ============================================================
@@ -167,6 +183,7 @@ function handleCheck() {
       SFX.play('stage');
       setFb(scoreLine + res.msg, 'good');
       Game.cur.misses = 0;
+      $('btn-show').style.display = 'none';
       Game.ctrl.advance();
       return;
     }
@@ -276,7 +293,7 @@ const RENDER = {
       const inp = numInput('in-field');
       row.appendChild(inp);
       let sel = null;
-      if (f.units) { sel = unitSelect(f.units, 'label…'); row.appendChild(sel); }
+      if (f.units) { sel = unitChips(f.units); row.appendChild(sel); }
       body.appendChild(row);
       fieldParts.push({ inp, sel, f });
     });
@@ -285,7 +302,7 @@ const RENDER = {
         const empty = gridParts.some(p => !p.inp.value.trim()) || fieldParts.some(p => !p.inp.value.trim());
         const unlabeled = fieldParts.some(p => p.sel && p.sel.value === '') || selParts.some(p => p.sel.value === '');
         if (empty) return { incomplete: 'Fill in every box before you turn it in.' };
-        if (unlabeled) return { incomplete: '🔎 Something is missing a <b>label</b> or a <b>step</b> — on the real test that costs points. Pick one from every menu.' };
+        if (unlabeled) return { incomplete: '🔎 Something is missing a <b>label</b> or a <b>step</b> — on the real test that costs points. Click a label for every answer, and choose every step.' };
         const parts = [];
         if (it.grid) {
           const g = it.grid;
@@ -342,11 +359,13 @@ const RENDER = {
 
   // ---- multi: select all that apply ----
   multi(it, body) {
+    const wrap = el('div', 'opts-grid');
+    body.appendChild(wrap);
     const btns = it.options.map((o, i) => {
       const b = el('button', 'opt', '<span class="opt-box"></span><span class="opt-l">' + String.fromCharCode(65 + i) + '.</span> ' + o.html);
       b.type = 'button';
       b.addEventListener('click', () => { if (b.classList.contains('locked')) return; b.classList.toggle('on'); b.classList.remove('bad'); SFX.play('select'); });
-      body.appendChild(b);
+      wrap.appendChild(b);
       return b;
     });
     return {
@@ -431,7 +450,7 @@ const RENDER = {
         const inp = numInput('in-field');
         row.appendChild(inp);
         let sel = null;
-        if (it.fix.units) { sel = unitSelect(it.fix.units, 'label…'); row.appendChild(sel); }
+        if (it.fix.units) { sel = unitChips(it.fix.units); row.appendChild(sel); }
         fixWrap.appendChild(row);
         fixParts = { inp, sel };
         setTimeout(() => inp.focus({ preventScroll: true }), 40);
