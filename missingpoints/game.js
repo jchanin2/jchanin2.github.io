@@ -61,15 +61,30 @@ function unitSelect(options, placeholder) {
 function unitChips(options) {
   const d = el('div', 'chips');
   let v = '';
+  d.setAttribute('role', 'radiogroup');
   options.forEach((o, i) => {
     const b = el('button', 'chip', o);
     b.type = 'button';
-    b.addEventListener('click', () => { d.value = String(i); d.classList.remove('ok', 'bad'); SFX.play('select'); });
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.addEventListener('click', e => {
+      d.value = String(i); d.classList.remove('ok', 'bad'); SFX.play('select');
+      if (e.detail > 0) {             // picked with the mouse: move the cursor on to the next empty box
+        const blank = [...$('q-body').querySelectorAll('input')].find(x => !x.readOnly && !x.value.trim());
+        if (blank) blank.focus({ preventScroll: true });
+      }
+    });
+    b.addEventListener('keydown', e => {
+      const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!step) return;
+      e.preventDefault();
+      const kids = [...d.children], n = kids[(i + step + kids.length) % kids.length];
+      n.focus(); n.click();
+    });
     d.appendChild(b);
   });
   Object.defineProperty(d, 'value', {
     get() { return v; },
-    set(x) { v = String(x); [...d.children].forEach((b, i) => b.classList.toggle('on', String(i) === v)); }
+    set(x) { v = String(x); [...d.children].forEach((b, i) => { const on = String(i) === v; b.classList.toggle('on', on); if (v !== '') b.tabIndex = on ? 0 : -1; }); }
   });
   return d;
 }
