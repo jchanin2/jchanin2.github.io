@@ -263,3 +263,8 @@ body {
   background: #d7263d;
   color: #fff;
 }
+
+.card-tag.roadtrip {
+  background: #2f5d50;
+  color: #fff;
+}
