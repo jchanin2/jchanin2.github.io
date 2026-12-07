@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Muffin's Road Trip — Percents, Rates &amp; Conversions</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚐</text></svg>">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <button id="btn-mute" class="sfx-toggle" title="Sound">🔉</button>
@@ -45,6 +45,12 @@
         </div>
       </div>
       <div id="route-list" class="route-list"></div>
+      <div class="rules">
+        <div class="rule"><i>✅</i><span><b class="up">+6% fuel</b>Clean stop: all right on the first check</span></div>
+        <div class="rule"><i>⚠️</i><span><b class="down">up to −14%</b>Wrong step, wrong answer or wrong label</span></div>
+        <div class="rule"><i>🐾</i><span><b class="down">−3% fuel</b>Ask Muffin for the first step</span></div>
+        <div class="rule"><i>🛻</i><span><b class="down">−1 ★</b>Empty tank means a tow</span></div>
+      </div>
       <div class="menu-foot">
         <button id="btn-print" class="btn btn-ghost">🖨 Printable practice sheet (paper, with answer key)</button>
         <a href="../#grade6" class="link">← Back to Math Games</a>
@@ -62,7 +68,7 @@
         <div class="fuel" id="fuel">
           <span class="hud-l">FUEL</span>
           <div class="fuel-bar"><i id="fuel-fill"></i><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b></div>
-          <span id="fuel-pct" class="fuel-pct">100%</span>
+          <span id="fuel-pct" class="fuel-pct">85%</span>
           <span id="fuel-delta" class="fuel-delta"></span>
         </div>
       </div>
@@ -127,6 +133,6 @@
 
   <script src="items.js?v=1"></script>
   <script src="sfx.js?v=1"></script>
-  <script src="game.js?v=1"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>

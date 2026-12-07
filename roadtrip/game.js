@@ -4,7 +4,7 @@
 
 const $ = id => document.getElementById(id);
 const CATS = { label: 'Labels & units', work: 'Work & reasoning', calc: 'Final answers' };
-const FUEL = { start: 100, leg: 9, clean: 6, miss: 14, retry: 2, hint: 3, tow: 35 };
+const FUEL = { start: 85, leg: 9, clean: 6, miss: 14, retry: 2, hint: 3, tow: 35 };
 
 const Store = {
   KEY: 'roadtrip_v1', _d: null,
@@ -100,11 +100,13 @@ function addFuel(d) {
 }
 function tow() {
   Game.tows++;
+  Game.towAt = Date.now();
   SFX.play('alarm');
   $('tow').style.display = 'flex';
   setTimeout(() => $('btn-tow').focus(), 40);
 }
 function towDone() {
+  if (Date.now() - Game.towAt < 700) return;   // a stray Enter must not dismiss the tow screen unread
   $('tow').style.display = 'none';
   Game.fuel = FUEL.tow;
   paintFuel();
@@ -240,6 +242,7 @@ function solved(msg) {
   const m = $('q-model');
   m.innerHTML = '<div class="qm-title">⭐ Full-credit work</div>' + it.model.map(l => '<div class="qm-line">' + l + '</div>').join('');
   m.style.display = 'block';
+  $('q-hint').style.display = 'none';          // the full-credit work replaces the hint
   $('btn-check').style.display = 'none';
   $('btn-show').style.display = 'none';
   $('btn-hint').style.display = 'none';
@@ -287,7 +290,8 @@ function finish() {
     : top === 'label' ? 'Muffin\'s postcard home: “The numbers were right but the labels blew out the window. Before you box an answer, ask: 44 WHAT?”'
     : top === 'work' ? 'Muffin\'s postcard home: “We skipped the first step and paid for it. Find the amount for ONE (or for 10%) before anything else.”'
     : 'Muffin\'s postcard home: “Right plan, wrong arithmetic. Redo the last calculation before you box it — it takes five seconds.”';
-  if (Game.tows) $('res-verdict').textContent += ' (' + Game.tows + ' tow' + (Game.tows > 1 ? 's' : '') + ' cost ' + Math.min(base, Game.tows) + ' ★.)';
+  const starCost = Math.min(base, Game.tows);
+  if (starCost) $('res-verdict').textContent += ' (' + Game.tows + ' tow' + (Game.tows > 1 ? 's' : '') + ' cost ' + starCost + ' ★.)';
   showScreen('results');
   SFX.play(stars === 3 ? 'rankup' : 'cash');
 }
