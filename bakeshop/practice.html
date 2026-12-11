@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Practice Sheet — Muffin's Bake Shop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨</text></svg>">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Avenir Next", system-ui, sans-serif; color: #1f1a14; background: #ece8dd; font-size: 11.5pt; line-height: 1.35; }
+    .toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; background: #1d2b2a; color: #f1dfae; padding: 9px; font-size: 0.85rem; }
+    .toolbar button { font: inherit; font-weight: 700; cursor: pointer; border: none; border-radius: 7px; padding: 7px 16px; }
+    .tb-print { background: #d7263d; color: #fff; } .tb-new { background: transparent; color: #f1dfae; border: 1px dashed #f1dfae !important; }
+    .page { background: #fff; max-width: 8.2in; margin: 16px auto; padding: 0.5in 0.6in; box-shadow: 0 4px 22px rgba(0,0,0,0.15); }
+    .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2.5px solid #1f1a14; padding-bottom: 5px; }
+    h1 { font-size: 1.3rem; } .meta { font-size: 0.8rem; color: #666; }
+    .name { margin: 8px 0; font-size: 0.95rem; }
+    .rules { border: 2px solid #1f1a14; border-radius: 8px; padding: 7px 12px; font-size: 0.9rem; margin-bottom: 6px; }
+    .rules b { color: #a81c2e; }
+    .q { break-inside: avoid; padding: 10px 0 6px; border-bottom: 1px solid #ddd; }
+    .qn { display: inline-block; background: #1f1a14; color: #fff; font-weight: 800; border-radius: 12px; padding: 0 9px; margin-right: 6px; font-size: 0.85rem; }
+    .qp { float: right; font-weight: 700; color: #555; }
+    .space { border-left: 1.5px dashed #ccc; margin: 6px 0 4px 0.3in; }
+    .ans { margin-top: 4px; } .blank { display: inline-block; border-bottom: 1.5px solid #1f1a14; width: 2.2in; }
+    .check { font-size: 0.78rem; color: #555; margin-top: 4px; } .box { display: inline-block; width: 0.14in; height: 0.14in; border: 1.3px solid #555; border-radius: 2px; vertical-align: -1px; margin: 0 3px 0 10px; }
+    .opts div { margin: 3px 0 3px 0.3in; } .ob { display: inline-block; width: 0.17in; height: 0.17in; border: 1.5px solid #1f1a14; border-radius: 3px; vertical-align: -2px; margin-right: 6px; }
+    .fact { font-family: "Courier New", monospace; font-weight: 700; font-size: 0.9em; border: 1px solid #999; border-radius: 4px; padding: 0 6px; white-space: nowrap; }
+    .fr { display: inline-flex; flex-direction: column; text-align: center; vertical-align: middle; font-size: 0.86em; line-height: 1.1; margin: 0 2px; } .fr span:first-child { border-bottom: 1.4px solid currentColor; padding: 0 3px; } .fr span:last-child { padding: 0 3px; }
+    .mx { white-space: nowrap; } .big-expr { font-size: 1.25em; font-weight: 700; margin: 6px 0 0 0.3in; }
+    .shapes { font-size: 1.5rem; letter-spacing: 4px; text-align: center; line-height: 1.2; }
+    table.g { border-collapse: collapse; margin: 6px auto; } table.g th { font-size: 0.82rem; padding: 3px 10px; } table.g td { min-width: 0.9in; height: 0.36in; text-align: center; font-weight: 700; }
+    table.g.table th { border-bottom: 2px solid #1f1a14; } table.g.table td { border-bottom: 1px solid #999; } table.g.table td + td, table.g.table th + th { border-left: 1.5px solid #1f1a14; }
+    table.g.dnl th { text-align: right; } table.g.dnl td { border-top: 2px solid #1f1a14; vertical-align: top; position: relative; padding-top: 8px; }
+    table.g.dnl td::before { content: ''; position: absolute; top: -6px; left: 50%; width: 1.5px; height: 10px; background: #1f1a14; }
+    .key-page { page-break-before: always; } .k { break-inside: avoid; padding: 6px 0; border-bottom: 1px solid #ddd; font-size: 0.92rem; }
+    .k .m { margin-left: 0.3in; color: #2d3a66; } .k .r { margin-left: 0.3in; color: #a81c2e; font-size: 0.85rem; }
+    @media print { .toolbar { display: none; } body { background: #fff; } .page { box-shadow: none; margin: 0 auto; padding: 0.2in 0.3in; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="tb-print" onclick="window.print()">🖨 Print (answer key + rubric on the last page)</button>
+    <button class="tb-new" onclick="newSheet()">↻ New version</button>
+    <span>Same version number = same problems, so the key always matches.</span>
+  </div>
+  <div class="page" id="sheet"></div>
+  <div class="page key-page" id="key"></div>
+  <script src="items.js?v=1"></script>
+  <script>
+    function seedFromUrl() { const m = location.search.match(/seed=(\d+)/); return m ? +m[1] : 1000 + Math.floor(Math.random() * 9000); }
+    function rubric(it) {
+      const parts = [];
+      it.fields.forEach(f => { parts.push((/^Work/.test(f.label) ? 'work line ' : 'answer ') + f.pts + (f.units ? ' + label ' + f.lpts : '')); });
+      if (it.choice) parts.push('writing the right calculation (× or ÷, in the right order) ' + it.choice.pts);
+      return parts.join(' · ');
+    }
+    function build(seed) {
+      const items = buildRush(makeRng(seed));
+      const total = items.reduce((s, it) => s + itemPoints(it), 0);
+      let h = '<div class="head"><h1>Multiplying &amp; Dividing Fractions</h1><span class="meta">Version ' + seed + ' · ' + total + ' points</span></div>' +
+        '<div class="name">Name: ______________________ &nbsp; Date: ____________ &nbsp; Score: ______ / ' + total + '</div>' +
+        '<div class="rules">Full credit needs three things: <b>① the work</b> (write the calculation: × or ÷? If you divide, show the flip), <b>② the answer</b> (boxed; a fraction or a mixed number is fine), and <b>③ the label</b> (cups, pounds, loaves, “of a pan”, square feet…). Before you box it, ask: should the answer be bigger or smaller than what I started with?</div>';
+      let k = '<div class="head"><h1>Answer Key &amp; Rubric</h1><span class="meta">Version ' + seed + '</span></div>';
+      items.forEach(it => {
+        const p = itemPoints(it);
+        h += '<div class="q"><span class="qp">(' + p + ')</span><span class="qn">' + it.qnum + '</span>' + it.prompt +
+          '<div class="space" style="height:' + (it.printSpace * 0.3) + 'in"></div><div class="ans">Answer: <span class="blank"></span></div>' +
+          '<div class="check"><span class="box"></span>work shown<span class="box"></span>answer boxed<span class="box"></span>label / units</div></div>';
+        k += '<div class="k"><b>' + it.qnum + '.</b> (' + p + ' pts) <i>' + it.tag + '</i>' + it.model.map(l => '<div class="m">' + l + '</div>').join('') + '<div class="r">Rubric: ' + rubric(it) + '</div></div>';
+      });
+      document.getElementById('sheet').innerHTML = h;
+      document.getElementById('key').innerHTML = k;
+      history.replaceState(null, '', '?seed=' + seed);
+      document.title = 'Bake Shop Practice v' + seed;
+    }
+    function newSheet() { build(1000 + Math.floor(Math.random() * 9000)); scrollTo(0, 0); }
+    build(seedFromUrl());
+  </script>
+</body>
+</html>

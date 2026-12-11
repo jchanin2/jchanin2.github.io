@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muffin's Bake Shop — Multiplying &amp; Dividing Fractions</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧁</text></svg>">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <button id="btn-mute" class="sfx-toggle" title="Sound">🔉</button>
+
+  <!-- MENU -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu">
+      <div class="menu-head">
+        <div class="title-art">
+          <svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="360" height="170" rx="14" fill="#fde7d3"/>
+            <rect x="0" y="118" width="360" height="52" fill="#b9805a"/>
+            <rect x="0" y="118" width="360" height="7" fill="#7a4a2b"/>
+            <!-- awning -->
+            <g>
+              <rect x="0" y="0" width="360" height="30" fill="#d6457a"/>
+              <g fill="#fffaf2"><rect x="30" width="30" height="30"/><rect x="90" width="30" height="30"/><rect x="150" width="30" height="30"/><rect x="210" width="30" height="30"/><rect x="270" width="30" height="30"/><rect x="330" width="30" height="30"/></g>
+              <g fill="#d6457a"><circle cx="15" cy="30" r="15"/><circle cx="75" cy="30" r="15"/><circle cx="135" cy="30" r="15"/><circle cx="195" cy="30" r="15"/><circle cx="255" cy="30" r="15"/><circle cx="315" cy="30" r="15"/></g>
+              <g fill="#fffaf2"><circle cx="45" cy="30" r="15"/><circle cx="105" cy="30" r="15"/><circle cx="165" cy="30" r="15"/><circle cx="225" cy="30" r="15"/><circle cx="285" cy="30" r="15"/><circle cx="345" cy="30" r="15"/></g>
+            </g>
+            <!-- Muffin the capybara, in a chef's hat -->
+            <g transform="translate(150,58)">
+              <ellipse cx="34" cy="52" rx="40" ry="26" fill="#a0794c" stroke="#3a2418" stroke-width="2.5"/>
+              <ellipse cx="34" cy="22" rx="24" ry="19" fill="#a0794c" stroke="#3a2418" stroke-width="2.5"/>
+              <ellipse cx="34" cy="29" rx="13" ry="9" fill="#b8935a"/>
+              <ellipse cx="34" cy="25" rx="4.5" ry="3" fill="#3a2418"/>
+              <circle cx="24" cy="17" r="2.4" fill="#3a2418"/><circle cx="44" cy="17" r="2.4" fill="#3a2418"/>
+              <ellipse cx="13" cy="8" rx="5" ry="4" fill="#8a6540" stroke="#3a2418" stroke-width="2"/><ellipse cx="55" cy="8" rx="5" ry="4" fill="#8a6540" stroke="#3a2418" stroke-width="2"/>
+              <path d="M18 4 Q14 -14 26 -14 Q30 -24 40 -16 Q54 -18 50 4 Z" fill="#fff" stroke="#3a2418" stroke-width="2.5"/>
+              <rect x="18" y="1" width="32" height="7" rx="2" fill="#fff" stroke="#3a2418" stroke-width="2.5"/>
+            </g>
+            <!-- pie cut in sixths -->
+            <g transform="translate(70,104)">
+              <ellipse cx="0" cy="8" rx="40" ry="9" fill="#7a4a2b"/>
+              <circle r="34" cy="-6" fill="#f2c078" stroke="#3a2418" stroke-width="2.5"/>
+              <path d="M0 -6 L0 -40 A34 34 0 0 1 29.4 -23 Z" fill="#fde7d3" stroke="#3a2418" stroke-width="2"/>
+              <g stroke="#3a2418" stroke-width="2"><path d="M-34 -6 H34"/><path d="M-17 -35.4 L17 23.4"/><path d="M17 -35.4 L-17 23.4"/></g>
+            </g>
+            <!-- cupcakes -->
+            <g transform="translate(262,92)">
+              <path d="M0 14 H26 L22 34 H4 Z" fill="#1f7a6d" stroke="#3a2418" stroke-width="2.5"/>
+              <path d="M-3 14 Q-2 0 8 0 Q13 -10 20 0 Q30 0 29 14 Z" fill="#ff9dbd" stroke="#3a2418" stroke-width="2.5"/><circle cx="13" cy="-7" r="4" fill="#cc3344" stroke="#3a2418" stroke-width="1.5"/>
+              <g transform="translate(36,4)"><path d="M0 14 H26 L22 34 H4 Z" fill="#e9b44c" stroke="#3a2418" stroke-width="2.5"/>
+              <path d="M-3 14 Q-2 0 8 0 Q13 -10 20 0 Q30 0 29 14 Z" fill="#fffaf2" stroke="#3a2418" stroke-width="2.5"/><circle cx="13" cy="-7" r="4" fill="#cc3344" stroke="#3a2418" stroke-width="1.5"/></g>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="kicker">MULTIPLYING &amp; DIVIDING FRACTIONS</div>
+          <h1>Muffin's <span>Bake Shop</span></h1>
+          <p class="sub">Every order is a fraction problem. No clock — but every careless answer cools the <b>oven</b>. Pick the right calculation, show the work, and <b>label the answer</b>, or the oven goes cold.</p>
+        </div>
+      </div>
+      <div id="route-list" class="route-list"></div>
+      <div class="rules">
+        <div class="rule"><i>✅</i><span><b class="up">+6% heat</b>Perfect order: all right on the first check</span></div>
+        <div class="rule"><i>⚠️</i><span><b class="down">up to −14%</b>Wrong step, wrong answer or wrong label</span></div>
+        <div class="rule"><i>🐾</i><span><b class="down">−3% heat</b>Ask Muffin for the first step</span></div>
+        <div class="rule"><i>🧊</i><span><b class="down">−1 ★</b>A cold oven has to be relit</span></div>
+      </div>
+      <div class="menu-foot">
+        <button id="btn-print" class="btn btn-ghost">🖨 Printable practice sheet (paper, with answer key)</button>
+        <a href="../#grade6" class="link">← Back to Math Games</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div id="screen-play" class="screen">
+    <div class="top">
+      <button id="btn-back" class="btn-nav" title="Back to the shop">←</button>
+      <span id="route-title" class="route-title"></span>
+      <div class="hud">
+        <div class="hud-cell"><span class="hud-l">PERFECT ORDERS</span><span id="hud-clean" class="hud-v">0</span></div>
+        <div class="fuel" id="fuel">
+          <span class="hud-l">OVEN</span>
+          <div class="fuel-bar"><i id="fuel-fill"></i><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b></div>
+          <span id="fuel-pct" class="fuel-pct">85%</span>
+          <span id="fuel-delta" class="fuel-delta"></span>
+        </div>
+      </div>
+    </div>
+    <div class="route"><div class="track"><div class="track-line"></div><div id="stops" class="stops"></div><div id="van" class="van">👩‍🍳</div></div></div>
+
+    <div class="card">
+      <div class="q-head"><span id="q-place" class="q-place"></span><span id="q-tag" class="q-tag"></span><span id="q-rubric" class="q-rubric"></span></div>
+      <div id="q-prompt" class="q-prompt"></div>
+      <div id="q-visual"></div>
+      <div id="q-body" class="q-body"></div>
+      <div id="q-hint" class="q-hint" style="display:none;"></div>
+      <div id="q-model" class="q-model" style="display:none;"></div>
+    </div>
+    <div class="dock">
+      <div id="fb" class="fb"></div>
+      <div class="dock-btns">
+        <button id="btn-hint" class="btn btn-ghost">🐾 Ask Muffin <small>−3% heat</small></button>
+        <button id="btn-show" class="btn btn-ghost" style="display:none;">Show me</button>
+        <button id="btn-check" class="btn btn-go">Check ✓</button>
+        <button id="btn-next" class="btn btn-drive" style="display:none;">Next order →</button>
+      </div>
+      <div class="kbd">Type fractions as <b>3/4</b> and mixed numbers as <b>1 1/2</b> · <b>Tab</b> next box · <b>← →</b> or click to pick · <b>Enter</b> check / next</div>
+    </div>
+  </div>
+
+  <!-- COLD OVEN OVERLAY -->
+  <div id="tow" class="overlay" style="display:none;">
+    <div class="tow-card">
+      <div class="tow-icon">🧊</div>
+      <h2>The oven went cold!</h2>
+      <p>Too many careless orders. Muffin relights the oven and gets it back up to <b>35%</b>. Each relight costs one ⭐ at closing time.</p>
+      <p class="tow-tip">Heat tip: a perfect order (everything right on the first check) <b>adds</b> heat. Slow down, write the calculation, label the answer.</p>
+      <button id="btn-tow" class="btn btn-go">Back to baking</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="postcard">
+      <div class="pc-stamp" id="res-stamp"></div>
+      <div class="pc-greet">CLOSING REPORT</div>
+      <h2 id="res-title"></h2>
+      <div id="res-stars" class="res-stars"></div>
+      <div class="res-row">
+        <div class="res-cell"><b id="res-pct"></b><span id="res-pts"></span></div>
+        <div class="res-cell"><b id="res-fuel"></b><span>oven heat left</span></div>
+        <div class="res-cell"><b id="res-clean"></b><span>perfect orders</span></div>
+        <div class="res-cell"><b id="res-tows"></b><span>relights</span></div>
+      </div>
+      <h3>Order by order</h3>
+      <div id="res-qs" class="res-qs"></div>
+      <h3>Where the heat escaped</h3>
+      <div id="res-lost" class="res-lost"></div>
+      <p id="res-verdict" class="res-verdict"></p>
+      <div class="res-btns">
+        <button id="btn-again" class="btn btn-go">Bake it again (new problems)</button>
+        <button id="btn-menu" class="btn btn-ghost dark">Back to the shop</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="items.js?v=1"></script>
+  <script src="sfx.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
