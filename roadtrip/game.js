@@ -355,7 +355,7 @@ function renderWork(it, body) {
       fieldParts.forEach(p => {
         const v = parseNum(p.inp.value), ok = v != null && approxEq(v, p.f.answer);
         mark(p.inp, ok);
-        parts.push({ ok, pts: p.f.pts, cat: /^Work/.test(p.f.label) ? 'work' : 'calc', msg: '“' + short(p.f.label) + '” isn\'t right — redo that step.' });
+        parts.push({ ok, pts: p.f.pts, cat: /^Work/.test(p.f.label) ? 'work' : 'calc', msg: (!ok && v != null && /%/.test(p.f.unit || '') && approxEq(v * 100, p.f.answer)) ? 'That is the right fraction — now turn it into a <b>percent</b>. How many hundredths is it?' : '“' + short(p.f.label) + '” isn\'t right — redo that step.' });
         if (p.sel) {
           const okU = p.f.units[+p.sel.value] === p.f.unit;
           mark(p.sel, okU);

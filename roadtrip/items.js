@@ -151,7 +151,7 @@ function pFind(rng, kind) {
   }[kind];
   return item(txt[2], 'What percent?', 'percent', {
     prompt: txt[0], visual: kind === 'tank' ? gauge(P) : '',
-    fields: [F('Work: ' + A + ' ÷ ' + B + '  (decimal or fraction)', A / B, null, null, 1, 0, A + '/' + B), F('Answer', P, unitOpts(rng, PCT, [txt[1], USD, 'hundredths']), PCT)],
+    fields: [F('Work: ' + A + ' ÷ ' + B + '  (decimal or fraction)', A / B, null, null, 1, 0, A + '/' + B), F('Answer: the percent', P, unitOpts(rng, PCT, [txt[1], USD, 'hundredths']), PCT)],
     hint: 'Write it as a fraction: ' + A + ' out of ' + B + '. Then turn ' + A + '/' + B + ' into hundredths — that number of hundredths is the percent.',
     model: [txt[3] + ' = ' + A + ' ÷ ' + B + ' = ' + fmt(A / B), fmt(A / B) + ' = ' + P + ' hundredths = ' + P + '%', 'Answer: <b>' + P + '%</b>  (the label is %, not ' + (kind === 'save' ? '$' : txt[1]) + ')'], printSpace: 3
   });
