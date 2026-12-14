@@ -198,3 +198,6 @@ h1 { color: #fff; } h1 span { color: var(--gold); }
 .field-row { background: rgba(51, 85, 204, 0.07); }
 .tc { background: #ffe0cc; } .tc.alt { background: #cfe0ff; }
 .tow-card h2 { color: var(--rust); }
+.field-l { flex: 0 0 280px; }
+.fuel-delta { font-size: 1.05rem; text-shadow: 0 1px 2px #000; } .fuel-delta.up { color: #7dffb0; } .fuel-delta.down { color: #ff8f9a; }
+.q-model .qm-line i { font-style: normal; text-decoration: underline; }

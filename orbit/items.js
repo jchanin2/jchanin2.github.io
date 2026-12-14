@@ -114,6 +114,8 @@ function divTraps(an, ad, bn, bd) {
 
 function mxh(w, p, q) { return '<span class="mx">' + w + fr(p, q) + '</span>'; }
 const MIXP = [[1, 2], [1, 4], [3, 4], [1, 3], [2, 3]];
+// "3/4 hour" but "2 1/4 hours": singular unit when the amount is 1 or less
+function amt(n, d, unit) { return val(n, d) + ' ' + (n / d > 1 ? unit : unit.replace(/s$/, '').replace(/s (?=\w+$)/, ' ')); }
 
 // ============================================================
 // WORD PROBLEMS — pick the calculation, show it, label it
@@ -157,7 +159,7 @@ function sDays(rng) {
   return withChoice(item('galley', 'How many groups?', 'div', {
     prompt: 'Muffin has ' + M + ' ' + c[0] + '. ' + c[2] + ' ' + fr(g[0], g[1]) + ' ' + c[1] + '. How many ' + c[3] + ' is that enough for?',
     fields: [FI('Work: ' + M + ' written as one fraction', tn, td, 0.5), FI('Work: the reciprocal of ' + fr(g[0], g[1]), g[1], g[0], 0.5),
-      F('Answer', cnt, unitOpts(rng, c[3], [c[1] + 's', c[4], 'astronauts']), c[3], 1, 0.5, null, divTraps(tn, td, g[0], g[1]))],
+      F('Answer', cnt, unitOpts(rng, c[3], [c[1] + 's', 'hours', 'tanks']), c[3], 1, 0.5, null, divTraps(tn, td, g[0], g[1]))],
     hint: '“How many fit?” is division: start with what Muffin HAS, divide by what each one USES. Change ' + txt(tn, td) + ' into one fraction and flip ' + g[0] + '/' + g[1] + '.',
     model: ['What Muffin has ÷ what each one uses: ' + M + ' ÷ ' + fr(g[0], g[1]), M + ' = ' + fr(tn, td), fr(tn, td) + ' ÷ ' + fr(g[0], g[1]) + ' = ' + fr(tn, td) + ' × ' + fr(g[1], g[0]) + ' = ' + fr(tn * g[1], td * g[0]) + ' = ' + cnt, 'Answer: <b>' + cnt + ' ' + c[3] + '</b>'], printSpace: 3
   }), true, opChoice(rng, txt(tn, td), txt(g[0], g[1]), 'div'));
@@ -169,7 +171,7 @@ function sFracGroups(rng) {
   const c = pick(rng, [['The tether reel holds', 'kilometer of cable', 'Each spacewalk uses', 'kilometer', 'spacewalks'], ['The lab has', 'liter of coolant', 'Each experiment uses', 'liter', 'experiments'], ['The thruster has', 'tank of gas', 'Each docking uses', 'tank', 'dockings']]);
   return withChoice(item('walk', 'Fraction ÷ fraction', 'div', {
     prompt: c[0] + ' ' + fr(tn, td) + ' ' + c[1] + '. ' + c[2] + ' ' + fr(gn, gd) + ' ' + c[3] + '. How many ' + c[4] + ' is that enough for?',
-    fields: [FI('Work: the reciprocal of ' + fr(gn, gd), gd, gn), F('Answer', cnt, unitOpts(rng, c[4], [c[3] + 's', c[3] + 's per ' + c[4].slice(0, -1), 'hours']), c[4], 1, 0.5, null, divTraps(tn, td, gn, gd))],
+    fields: [FI('Work: the reciprocal of ' + fr(gn, gd), gd, gn), F('Answer', cnt, unitOpts(rng, c[4], [c[3] + 's', 'astronauts', 'hours']), c[4], 1, 0.5, null, divTraps(tn, td, gn, gd))],
     hint: 'Start with the total, divide by what each one uses: ' + tn + '/' + td + ' ÷ ' + gn + '/' + gd + '. Keep the first, flip the second, multiply.',
     model: ['Total ÷ what each one uses: ' + fr(tn, td) + ' ÷ ' + fr(gn, gd), fr(tn, td) + ' × ' + fr(gd, gn) + ' = ' + fr(tn * gd, td * gn) + ' = ' + cnt, 'Answer: <b>' + cnt + ' ' + c[4] + '</b>'], printSpace: 3
   }), true, opChoice(rng, txt(tn, td), txt(gn, gd), 'div'));
@@ -177,7 +179,7 @@ function sFracGroups(rng) {
 // "6 tons is 3/4 of a full tank — how much is a full tank?"
 function sWhole(rng) {
   let n, d, un, ud;
-  do { [n, d] = pick(rng, PF); [un, ud] = pick(rng, [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [1, 2], [3, 2]]); } while (n * un <= ud);
+  do { [n, d] = pick(rng, PF); if (n === 1 && d > 2) n = d - 1; [un, ud] = pick(rng, [[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [1, 2], [3, 2]]); } while (n * un <= ud);
   const A = [n * un, ud], Wh = [d * un, ud], Av = val(A[0], A[1]), f = fr(n, d);
   const c = pick(rng, [
     ['The rocket has burned <b>' + Av + ' tons of fuel</b>. That is exactly ' + f + ' of a full tank. How many tons does a <b>full</b> tank hold?', 'tons', 'the tank', ['tanks', 'of a tank', 'hours']],
@@ -188,8 +190,9 @@ function sWhole(rng) {
     fields: [FQ('Work: ' + c[1] + ' for ' + fr(1, d) + ' of ' + c[2], un, ud), FQ('Answer', Wh[0], Wh[1], unitOpts(rng, c[1], c[3]), c[1], 1, 0.5,
       [[A[0] * n / (A[1] * d), 'Too small — the whole thing is <b>more</b> than ' + txt(A[0], A[1]) + ' ' + c[1] + ', not less.']])],
     hint: txt(A[0], A[1]) + ' ' + c[1] + ' is ' + n + ' piece' + (n > 1 ? 's' : '') + ' out of ' + d + '. ' + (n > 1 ? 'Divide by ' + n + ' to get one piece, then ' : 'So one piece is ' + txt(A[0], A[1]) + '; ') + 'take ' + d + ' pieces for the whole.',
-    model: [f + ' of ' + c[2] + ' is ' + Av + ' ' + c[1] + ', so ' + fr(1, d) + ' is ' + Av + ' ÷ ' + n + ' = ' + val(un, ud), 'The whole is ' + d + ' × ' + val(un, ud) + ' = ' + val(Wh[0], Wh[1]),
-      'Same thing: ' + Av + ' ÷ ' + f + ' = ' + Av + ' × ' + fr(d, n) + ' = ' + val(Wh[0], Wh[1]), 'Answer: <b>' + val(Wh[0], Wh[1]) + ' ' + c[1] + '</b>'], printSpace: 3
+    model: (n === 1 ? [f + ' of ' + c[2] + ' is ' + Av + ' ' + c[1] + ', and it takes ' + d + ' of those to make the whole: ' + d + ' × ' + Av + ' = ' + val(Wh[0], Wh[1])]
+      : [f + ' of ' + c[2] + ' is ' + Av + ' ' + c[1] + ', so ' + fr(1, d) + ' is ' + Av + ' ÷ ' + n + ' = ' + val(un, ud), 'The whole is ' + d + ' × ' + val(un, ud) + ' = ' + val(Wh[0], Wh[1])]).concat([
+      'Same thing: ' + Av + ' ÷ ' + f + ' = ' + Av + ' × ' + fr(d, n) + ' = ' + val(Wh[0], Wh[1]), 'Answer: <b>' + amt(Wh[0], Wh[1], c[1]) + '</b>']), printSpace: 3
   }), true, opChoice(rng, txt(A[0], A[1]), txt(n, d), 'div'));
 }
 // fraction ÷ whole number
@@ -209,10 +212,10 @@ function sShare(rng) {
 function sPartOf(rng) {
   let g, r, hn, hd;
   do { g = pick(rng, PF); r = pick(rng, [[1, 2], [1, 3], [2, 3], [3, 4], [1, 4], [2, 5], [3, 5], [4, 5]]); [hn, hd] = simp(g[0] * r[0], g[1] * r[1]); } while (hd > 12 || (hn === r[0] && hd === r[1]) || hn / hd === g[0] / g[1]);
-  const c = pick(rng, [['A full spacewalk needs', 'tank of oxygen', 'Muffin\'s tank has only', 'tank', 'spacewalk'], ['A full trip around the crater needs', 'battery charge', 'The rover has only', 'charge', 'trip'], ['A full engine burn needs', 'ton of fuel', 'The ship has only', 'ton', 'burn']]);
+  const c = pick(rng, [['A full spacewalk needs', 'of a tank of oxygen', 'Muffin has only', 'of a tank', 'spacewalk'], ['A full trip around the crater needs', 'of a battery charge', 'The rover has only', 'of a charge', 'trip'], ['A full engine burn needs', 'ton of fuel', 'The ship has only', 'ton', 'burn']]);
   return withChoice(item('walk', 'What fraction of a group?', 'div', {
     prompt: c[0] + ' ' + fr(g[0], g[1]) + ' ' + c[1] + '. ' + c[2] + ' ' + fr(hn, hd) + ' ' + c[3] + '. What fraction of a full ' + c[4] + ' is that enough for?',
-    fields: [FI('Work: the reciprocal of ' + fr(g[0], g[1]), g[1], g[0]), FQ('Answer', r[0], r[1], unitOpts(rng, 'of a ' + c[4], [c[3] + 's', c[4] + 's per ' + c[3], 'hours']), 'of a ' + c[4], 1, 0.5, divTraps(hn, hd, g[0], g[1]))],
+    fields: [FI('Work: the reciprocal of ' + fr(g[0], g[1]), g[1], g[0]), FQ('Answer', r[0], r[1], unitOpts(rng, 'of a ' + c[4], ['hours', 'kilometers', 'astronauts']), 'of a ' + c[4], 1, 0.5, divTraps(hn, hd, g[0], g[1]))],
     hint: 'What you HAVE ÷ what a full one NEEDS: ' + hn + '/' + hd + ' ÷ ' + g[0] + '/' + g[1] + '. There is less than a full one, so the answer is less than 1.',
     model: ['What there is ÷ what a full ' + c[4] + ' needs: ' + fr(hn, hd) + ' ÷ ' + fr(g[0], g[1]), fr(hn, hd) + ' × ' + fr(g[1], g[0]) + ' = ' + eq(hn * g[1], hd * g[0]), 'Answer: <b>' + val(r[0], r[1]) + ' of a ' + c[4] + '</b>'], printSpace: 3
   }), true, opChoice(rng, txt(hn, hd), txt(g[0], g[1]), 'div'));
@@ -230,7 +233,7 @@ function sMixedTimes(rng) {
     fields: [FI('Work: ' + M + ' written as one fraction', I, q), FQ('Answer', I * n, q * d, unitOpts(rng, c[1], c[2]), c[1], 1, 0.5,
       [[I * d / (q * n), 'That is a division. A fraction <b>of</b> something means multiply.']])],
     hint: 'A fraction OF something means multiply. Change ' + Mt + ' to one fraction first: ' + w + ' wholes is ' + w * q + ' ' + q + 'ths, plus ' + p + ' more.',
-    model: [M + ' = ' + fr(w + ' × ' + q + ' + ' + p, q) + ' = ' + fr(I, q), fr(n, d) + ' of ' + fr(I, q) + ' = ' + fr(I, q) + ' × ' + fr(n, d) + ' = ' + eq(I * n, q * d), 'Answer: <b>' + val(I * n, q * d) + ' ' + c[1] + '</b>'], printSpace: 3
+    model: [M + ' = ' + fr(w + ' × ' + q + ' + ' + p, q) + ' = ' + fr(I, q), fr(n, d) + ' of ' + fr(I, q) + ' = ' + fr(I, q) + ' × ' + fr(n, d) + ' = ' + eq(I * n, q * d), 'Answer: <b>' + amt(I * n, q * d, c[1]) + '</b>'], printSpace: 3
   }), true, opChoice(rng, Mt, txt(n, d), 'mul'));
 }
 
@@ -247,7 +250,7 @@ function aArea(rng) {
     fields: [FI('Work: ' + M + ' written as one fraction', I, q), FQ('Answer: the area', I * n, q * d, unitOpts(rng, 'square meters', ['meters', 'cubic meters', 'kilograms']), 'square meters', 1, 0.5,
       [[I / q + n / d, 'That is length + width. Area is length <b>×</b> width.'], [2 * (I / q + n / d), 'That is the perimeter. Area is length <b>×</b> width.']])],
     hint: 'Area = length × width. Change the mixed number to one fraction, then multiply tops and bottoms. Area is measured in <b>square</b> units.',
-    model: ['Area = length × width = ' + M + ' × ' + fr(n, d), M + ' = ' + fr(I, q) + ', and ' + fr(I, q) + ' × ' + fr(n, d) + ' = ' + eq(I * n, q * d), 'Answer: <b>' + val(I * n, q * d) + ' square meters</b>'], printSpace: 3
+    model: ['Area = length × width = ' + M + ' × ' + fr(n, d), M + ' = ' + fr(I, q) + ', and ' + fr(I, q) + ' × ' + fr(n, d) + ' = ' + eq(I * n, q * d), 'Answer: <b>' + amt(I * n, q * d, 'square meters') + '</b>  (area, so <i>square</i> meters)'], printSpace: 3
   });
 }
 // area ÷ width = length
@@ -271,11 +274,11 @@ function vBox(rng) {
   const fn = L * w[0], fd = w[1], vn = fn * h[0], vdd = fd * h[1];
   return item('cargo', 'Volume with fractions', 'shape', {
     prompt: 'A ' + thing + ' is <b>' + L + ' meters</b> long, ' + fr(w[0], w[1]) + ' meter wide and ' + fr(h[0], h[1]) + ' meter tall. What is its volume?',
-    fields: [FQ('Work: length × width  (area of the floor)', fn, fd), FQ('Answer: the volume', vn, vdd, unitOpts(rng, 'cubic meters', ['square meters', 'meters', 'kilograms']), 'cubic meters', 1, 0.5,
+    fields: [FQ('Work: floor area  (length × width)', fn, fd), FQ('Answer: the volume', vn, vdd, unitOpts(rng, 'cubic meters', ['square meters', 'meters', 'kilograms']), 'cubic meters', 1, 0.5,
       [[L + w[0] / w[1] + h[0] / h[1], 'That is the three edges added. Volume is length <b>×</b> width <b>×</b> height.'], [fn / fd, 'That is only the floor. Multiply by the height too.']])],
     hint: 'Volume = length × width × height. Do two of them first (' + L + ' × ' + w[0] + '/' + w[1] + '), then multiply by the third. Volume is measured in <b>cubic</b> units.',
     model: ['Volume = length × width × height = ' + L + ' × ' + fr(w[0], w[1]) + ' × ' + fr(h[0], h[1]), L + ' × ' + fr(w[0], w[1]) + ' = ' + eq(fn, fd) + '   (area of the floor)', val(fn, fd) + ' × ' + fr(h[0], h[1]) + ' = ' + eq(simp(fn, fd)[0] * h[0], simp(fn, fd)[1] * h[1]),
-      'Answer: <b>' + val(vn, vdd) + ' cubic meters</b>'], printSpace: 3
+      'Answer: <b>' + amt(vn, vdd, 'cubic meters') + '</b>  (volume, so <i>cubic</i> meters)'], printSpace: 3
   });
 }
 // how many small cubes fill the bay?
@@ -285,7 +288,7 @@ function vCubes(rng) {
   const total = cl * cw * ch;
   return item('cargo', 'Packing cubes', 'shape', {
     prompt: 'Supply cubes have edges of ' + fr(1, e) + ' meter. The cargo bay is ' + val(cl, e) + ' m long, ' + val(cw, e) + ' m wide and ' + val(ch, e) + ' m tall. How many cubes fill it completely?',
-    fields: [F('Work: cubes along the length  (' + txt(cl, e) + ' ÷ ' + txt(1, e) + ')', cl, null, null, 0.5, 0), F('Work: cubes in the bottom layer', cl * cw, null, null, 0.5, 0),
+    fields: [F('Work: cubes along the length', cl, null, null, 0.5, 0), F('Work: cubes in the bottom layer', cl * cw, null, null, 0.5, 0),
       F('Answer', total, unitOpts(rng, 'cubes', ['cubic meters', 'square meters', 'meters']), 'cubes', 1, 0.5, null,
         [[total / (e * e * e), 'That is the bay\'s volume in cubic meters. Each cube is smaller than 1 cubic meter, so there are more cubes than that.'], [cl * cw, 'That is one layer. How many layers tall is the bay?']])],
     hint: 'Count cubes along each edge by dividing by ' + txt(1, e) + ' (that is the same as multiplying by ' + e + '). Then cubes = long × wide × tall.',

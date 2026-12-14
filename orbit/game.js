@@ -285,7 +285,7 @@ function finish() {
   const pct = Math.round(Game.earned / Game.max * 100);
   const base = pct >= 90 ? 3 : pct >= 75 ? 2 : pct >= 55 ? 1 : 0, stars = Math.max(0, base - Game.tows);
   const newBest = Store.record(r.id, pct, stars);
-  $('res-stamp').innerHTML = stars === 3 ? 'PERFECT<br>MISSION' : stars ? 'MISSION<br>COMPLETE' : 'TOWED<br>HOME';
+  $('res-stamp').innerHTML = stars === 3 ? 'PERFECT<br>MISSION' : stars ? 'MISSION<br>COMPLETE' : 'MISSION<br>ABORTED';
   $('res-stamp').className = 'pc-stamp s' + stars;
   $('res-title').textContent = r.end;
   $('res-stars').innerHTML = starStr(stars) + (newBest ? '<small>🏆 new best</small>' : '');
