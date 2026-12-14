@@ -178,8 +178,8 @@ function loadItem() {
   $('q-place').textContent = it.place[0] + '  Task ' + (Game.idx + 1) + ' of ' + Game.items.length + ' · ' + it.place[1];
   $('q-tag').textContent = it.tag;
   $('q-rubric').innerHTML = '<b>' + pts(itemPoints(it)) + ' pts</b> — ' + rubricText(it);
-  $('q-prompt').innerHTML = it.prompt;
-  $('q-visual').innerHTML = it.visual || '';
+  $('q-prompt').innerHTML = (it.sideVisual ? it.visual : '') + it.prompt;      // rate tables sit beside the question to save height
+  $('q-visual').innerHTML = it.sideVisual ? '' : (it.visual || '');
   $('q-model').style.display = 'none';
   $('q-hint').style.display = 'none';
   const body = $('q-body');
@@ -352,7 +352,7 @@ function renderWork(it, body) {
         const ok = +choicePart.sel.value === choicePart.c.correct, isWork = /^Work/.test(choicePart.c.label);
         mark(choicePart.sel, ok);
         parts.push({ ok, pts: choicePart.c.pts, cat: isWork ? 'work' : 'calc',
-          msg: 'Wrong calculation. A fraction <b>of</b> something is ×. “How many fit?”, sharing, and “how much for the whole?” are ÷ — and the amount you start with goes first.' });
+          msg: choicePart.c.msg || 'Wrong calculation. A fraction <b>of</b> something is ×. “How many fit?”, sharing, and “how much for the whole?” are ÷ — and the amount you start with goes first.' });
       }
       fieldParts.forEach(p => {
         const v = parseNum(p.inp.value), ok = v != null && approxEq(v, p.f.answer);
@@ -396,6 +396,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-again').addEventListener('click', () => startRoute(Game.routeIdx));
   $('btn-menu').addEventListener('click', () => { renderMenu(); showScreen('menu'); });
   $('btn-print').addEventListener('click', () => window.open('practice.html', '_blank'));
+  $('btn-print2').addEventListener('click', () => window.open('practice.html?set=rates', '_blank'));
   document.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || Game.screen !== 'play') return;
     const t = e.target, isBtn = t && t.tagName === 'BUTTON';

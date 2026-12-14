@@ -297,6 +297,85 @@ function vCubes(rng) {
   });
 }
 
+
+// ============================================================
+// RATES — set up the table, both unit rates, then finish the sentence
+// ============================================================
+function rtable(hx, hy, rows) {
+  return '<table class="rt"><tr><th>' + hx + '</th><th>' + hy + '</th></tr>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>';
+}
+const QM = '<b class="rt-q">?</b>';
+// "4 minutes for 5 laps": laps per minute, minutes per lap, then use one of them
+function rBoth(rng) {
+  const [a, b] = pick(rng, [[4, 5], [2, 3], [3, 4], [2, 5], [3, 5], [5, 6], [3, 2], [5, 4], [4, 3], [5, 2], [5, 3], [6, 5]]);
+  const c = pick(rng, [['minutes', 'minute', 'laps', 'lap', 'Muffin floats <b>' + b + ' laps</b> around the station in <b>' + a + ' minutes</b>.', 'float'],
+    ['hours', 'hour', 'samples', 'sample', 'The rover collects <b>' + b + ' rock samples</b> in <b>' + a + ' hours</b>.', 'collect'],
+    ['minutes', 'minute', 'panels', 'panel', 'The robot arm cleans <b>' + b + ' solar panels</b> in <b>' + a + ' minutes</b>.', 'clean']]);
+  const X = c[0], x1 = c[1], Y = c[2], y1 = c[3], yPerX = Y + ' per ' + x1, xPerY = X + ' per ' + y1;
+  const forward = rng() < 0.6, N = forward ? (rng() < 0.5 ? b * ri(rng, 2, 6) : ri(rng, 7, 24)) : (rng() < 0.5 ? a * ri(rng, 2, 6) : ri(rng, 7, 24));
+  const cn = forward ? N * a : N * b, cd = forward ? b : a, cu = forward ? X : Y;
+  const uA = shuffled(rng, [yPerX, xPerY, Y, X]), uB = shuffled(rng, [yPerX, xPerY, Y, X]), uC = shuffled(rng, [yPerX, xPerY, Y, X]);
+  return item('nav', 'Both unit rates', 'rate', {
+    prompt: c[4] + ' <b>a)</b> How many ' + yPerX + ' is that? <b>b)</b> How many ' + xPerY + '? <b>c)</b> At that rate, ' +
+      (forward ? 'how long does it take to ' + c[5] + ' <b>' + N + ' ' + Y + '</b>?' : 'how many ' + Y + ' in <b>' + N + ' ' + X + '</b>?'),
+    visual: rtable(X, Y, [[a, b], [1, QM + ' <small>(a)</small>'], [QM + ' <small>(b)</small>', 1]]), printVisual: true, sideVisual: true,
+    fields: [FQ('Answer a: ' + Y + ' in 1 ' + x1, b, a, uA, yPerX, 1, 0.5, [[a / b, 'That is ' + xPerY + '. For ' + yPerX + ', the ' + X + ' column must say 1 — divide <b>both</b> numbers by ' + a + '.']]),
+      FQ('Answer b: ' + X + ' for 1 ' + y1, a, b, uB, xPerY, 1, 0.5, [[b / a, 'That is ' + yPerX + '. For ' + xPerY + ', the ' + Y + ' column must say 1 — divide <b>both</b> numbers by ' + b + '.']]),
+      FQ('Answer c', cn, cd, uC, cu, 1, 0.5, [[forward ? N * b / a : N * a / b, 'You used the other rate. ' + (forward ? 'Each ' + y1 + ' takes ' + txt(a, b) + ' ' + x1 + ', so multiply ' + N + ' by ' + txt(a, b) + '.' : 'Each ' + x1 + ' gives ' + txt(b, a) + ' ' + y1 + ', so multiply ' + N + ' by ' + txt(b, a) + '.')]])],
+    hint: 'Use the table. For the row where ' + X + ' is 1, divide both numbers by ' + a + '. For the row where ' + Y + ' is 1, divide both numbers by ' + b + '. “Per ' + x1 + '” means the ' + X + ' column says 1.',
+    model: ['Table: ' + a + ' ' + X + ' ↔ ' + b + ' ' + Y, 'a) ÷ ' + a + ':  1 ' + x1 + ' ↔ ' + val(b, a) + ' ' + Y + '   →   <b>' + val(b, a) + ' ' + yPerX + '</b>', 'b) ÷ ' + b + ':  ' + val(a, b) + ' ' + X + ' ↔ 1 ' + y1 + '   →   <b>' + val(a, b) + ' ' + xPerY + '</b>',
+      'c) ' + (forward ? N + ' ' + Y + ' × ' + val(a, b) + ' ' + xPerY + ' = ' + eq(N * a, b) : N + ' ' + X + ' × ' + val(b, a) + ' ' + yPerX + ' = ' + eq(N * b, a)) + '   →   <b>' + amt(cn, cd, cu) + '</b>'], printSpace: 5
+  });
+}
+// "240 km in 4 hours — how long for 90 km?"
+function rTime(rng) {
+  let v, t1, t2;
+  do { v = pick(rng, [20, 30, 40, 50, 60, 80]); t1 = ri(rng, 2, 5); t2 = pick(rng, [[1, 2], [3, 2], [5, 2], [3, 4], [5, 4], [1, 4], [2, 3], [4, 3]]); } while ((v * t2[0]) % t2[1] !== 0);
+  const D1 = v * t1, D2 = v * t2[0] / t2[1];
+  const c = pick(rng, [['The supply shuttle flew <b>' + D1 + ' km</b> in <b>' + t1 + ' hours</b>.', 'fly', 'hours', 'hour', 'km'], ['The rover drove <b>' + D1 + ' meters</b> in <b>' + t1 + ' minutes</b>.', 'drive', 'minutes', 'minute', 'meters']]);
+  const X = c[2], x1 = c[3], Y = c[4], rate = Y + ' per ' + x1, inv = X + ' per ' + (Y === 'km' ? 'km' : 'meter');
+  return item('nav', 'Rate → time', 'rate', {
+    prompt: c[0] + ' At this rate, how long does it take to ' + c[1] + ' <b>' + D2 + ' ' + Y + '</b>?',
+    visual: rtable(X, Y, [[t1, D1], [1, QM], [QM, D2]]), printVisual: true, sideVisual: true,
+    fields: [F('Work: ' + Y + ' in 1 ' + x1, v, shuffled(rng, [rate, inv, Y, X]), rate, 1, 0.5, null, [[t1 / D1, 'That is ' + X + ' for 1 ' + Y + '. Fill the row where ' + X + ' is 1: divide both numbers by ' + t1 + '.']]),
+      FQ('Answer', t2[0], t2[1], shuffled(rng, [X, Y, rate, inv]), X, 1, 0.5, [[v / D2, 'That is upside down. You want ' + X + ': divide the distance (' + D2 + ') by the speed (' + v + ').'], [D2 * v, 'Far too big. ' + D2 + ' ' + Y + ' is ' + (D2 < v ? 'less' : 'only a bit more') + ' than one ' + x1 + '’s worth (' + v + '). Divide ' + D2 + ' by ' + v + '.']])],
+    hint: 'Two steps, both in the table. First the row for 1 ' + x1 + ': ' + D1 + ' ÷ ' + t1 + '. Then ask how many of those fit into ' + D2 + ' — that is ' + D2 + ' ÷ the speed.',
+    model: ['Table: ' + t1 + ' ' + X + ' ↔ ' + D1 + ' ' + Y + '.   ÷ ' + t1 + ':  1 ' + x1 + ' ↔ ' + v + ' ' + Y + '   (' + v + ' ' + rate + ')', D2 + ' ' + Y + ' ÷ ' + v + ' ' + rate + ' = ' + eq(D2, v), 'Check: ' + val(t2[0], t2[1]) + ' × ' + v + ' = ' + D2 + ' ✓',
+      'Answer: <b>' + amt(t2[0], t2[1], X) + '</b>'], printSpace: 4
+  });
+}
+// convert, compare, and SAY which one
+function rCompareConv(rng) {
+  let L, K;
+  do { L = ri(rng, 4, 12); K = Math.round((0.45 * L + pick(rng, [-0.85, -0.6, -0.35, 0.35, 0.55, 0.85])) * 10) / 10; } while (K <= 0);
+  const kgB = 45 * L / 100, A = pick(rng, ['moon rock', 'battery pack', 'camera']), B = pick(rng, ['toolkit', 'helmet', 'food crate']);
+  return item('cargo', 'Convert & compare', 'rate', {
+    prompt: 'Which weighs more: a ' + A + ' that weighs <b>' + K + ' kilograms</b>, or a ' + B + ' that weighs <b>' + L + ' pounds</b>? <span class="fact">1 pound ≈ 0.45 kilogram</span>',
+    fields: [F('Work: the ' + B + ' in kilograms', kgB, shuffled(rng, ['kilograms', 'pounds', 'kg per pound']), 'kilograms', 1, 0.5, null, [[L / 0.45, 'You divided. A pound is <b>less</b> than a kilogram, so the number of kilograms is smaller than ' + L + ' — multiply by 0.45.']])],
+    choice: { label: 'Answer: which weighs more?', options: ['the ' + A, 'the ' + B], correct: K > kgB ? 0 : 1, pts: 1, msg: 'Compare the two weights in the <b>same</b> unit, then say which is bigger. A calculation without a conclusion loses the point.', rub: 'stating which one weighs more, in a sentence, ' },
+    hint: 'Put both in kilograms. ' + L + ' pounds × 0.45 = ? Then compare with ' + K + ' and finish with a sentence: “The ___ weighs more.”',
+    model: [L + ' pounds × 0.45 = ' + fmt(kgB) + ' kilograms   (the ' + B + ')', fmt(K) + ' kg ' + (K > kgB ? '>' : '<') + ' ' + fmt(kgB) + ' kg', 'Answer: <b>The ' + (K > kgB ? A : B) + ' weighs more.</b>  (Always finish with the sentence.)'], printSpace: 4
+  });
+}
+function rComparePct(rng) {
+  let G1, P1, G2, P2, A1, A2;
+  do { G1 = pick(rng, [200, 180, 150, 120, 160, 240, 250, 300]); G2 = pick(rng, [200, 180, 150, 120, 160, 240, 250, 300]); P1 = 5 * ri(rng, 3, 17); P2 = 5 * ri(rng, 3, 17); A1 = G1 * P1 / 100; A2 = G2 * P2 / 100; }
+  while (G1 === G2 || P1 === P2 || !Number.isInteger(A1) || !Number.isInteger(A2) || Math.abs(A1 - A2) < 2 || Math.abs(A1 - A2) > 14 || (P1 > P2) === (A1 > A2));
+  const step = (P, G) => { const t = G / 10; return P % 10 === 0 ? '10% of ' + G + ' = ' + t + ', so ' + P + '% = ' + P / 10 + ' × ' + t + ' = ' + G * P / 100 : '10% of ' + G + ' = ' + t + ' and 5% = ' + fmt(t / 2) + ', so ' + P + '% = ' + (P - 5) / 10 + ' × ' + t + ' + ' + fmt(t / 2) + ' = ' + G * P / 100; };
+  return item('pad', 'Percent & compare', 'rate', {
+    prompt: 'Rover A has driven <b>' + P1 + '%</b> of its <b>' + G1 + ' km</b> route. Rover B has driven <b>' + P2 + '%</b> of its <b>' + G2 + ' km</b> route. Which rover has driven farther so far?',
+    fields: [F('Work: Rover A’s distance', A1, shuffled(rng, ['km', 'percent (%)', 'hours']), 'km', 1, 0.5), F('Work: Rover B’s distance', A2, shuffled(rng, ['km', 'percent (%)', 'hours']), 'km', 1, 0.5)],
+    choice: { label: 'Answer: which drove farther?', options: ['Rover A', 'Rover B'], correct: A1 > A2 ? 0 : 1, pts: 1, msg: 'Compare the two <b>distances</b>, not the two percents — the routes are different lengths. Then recheck each multiplication.', rub: 'naming the rover, with both distances labeled, ' },
+    hint: 'A bigger percent is not always a bigger distance. Find each distance with 10% first, label both, then compare.',
+    model: ['Rover A: ' + step(P1, G1) + ' km', 'Rover B: ' + step(P2, G2) + ' km', A1 + ' km ' + (A1 > A2 ? '>' : '<') + ' ' + A2 + ' km', 'Answer: <b>Rover ' + (A1 > A2 ? 'A' : 'B') + ' has driven farther.</b>'], printSpace: 5
+  });
+}
+function buildRates(rng) {
+  const q = [rBoth(rng), rTime(rng), rComparePct(rng), rBoth(rng), rCompareConv(rng), rTime(rng), rBoth(rng)];
+  q.forEach((it, i) => { it.qnum = String(i + 1); });
+  return q;
+}
+
 // ============================================================
 // MISSIONS
 // ============================================================
@@ -310,10 +389,12 @@ const ROUTES = [
     build(rng) { return [sOf(rng), sDays(rng), sFracFrac(rng), sWhole(rng), sFracGroups(rng), sMixedTimes(rng), sShare(rng)]; } },
   { id: 'station', name: 'Space Station', icon: '🛰️', end: 'the Space Station', blurb: 'Fractions in shapes: area, a missing side, volume, and packing cubes into the cargo bay.',
     build(rng) { return [aArea(rng), aSide(rng), vBox(rng), vCubes(rng), sPartOf(rng), vBox(rng), aSide(rng)]; } },
+  { id: 'rates', name: 'Rover Rates', icon: '🛞', end: 'the Rover Garage', blurb: 'Rates both ways: laps per minute AND minutes per lap. Fill in the table, then finish the sentence.',
+    build(rng) { return buildRates(rng); } },
   { id: 'mars', name: 'Mission to Mars', icon: '🔴', end: 'Mars', big: true, blurb: 'Ten mixed tasks on the long flight out. Choose it, show it, solve it, label it.',
     build(rng) { return buildMars(rng); } }
 ];
 
 if (typeof module !== 'undefined') {
-  module.exports = { makeRng, ri, pick, shuffled, approxEq, parseNum, fmt, itemPoints, ROUTES, buildMars, gcd, simp, txt, val, fr };
+  module.exports = { makeRng, ri, pick, shuffled, approxEq, parseNum, fmt, itemPoints, ROUTES, buildMars, buildRates, gcd, simp, txt, val, fr };
 }

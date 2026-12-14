@@ -201,3 +201,12 @@ h1 { color: #fff; } h1 span { color: var(--gold); }
 .field-l { flex: 0 0 280px; }
 .fuel-delta { font-size: 1.05rem; text-shadow: 0 1px 2px #000; } .fuel-delta.up { color: #7dffb0; } .fuel-delta.down { color: #ff8f9a; }
 .q-model .qm-line i { font-style: normal; text-decoration: underline; }
+.print-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.route-list { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 760px) { .route-list { grid-template-columns: 1fr 1fr; } }
+.rt { border-collapse: collapse; margin: 0 auto 10px; font-weight: 800; font-size: 1.02rem; }
+.rt th { background: var(--forest); color: #fff; padding: 3px 26px; border: 2px solid var(--ink); font-size: 0.9rem; }
+.rt td { border: 2px solid var(--ink); padding: 2px 26px; text-align: center; background: #fff; }
+.rt-q { color: var(--rust); font-size: 1.15rem; } .rt small { color: var(--dim); font-weight: 700; }
+.fact { background: #fff1d6; border-color: var(--gold); }
+.q-prompt .rt { float: right; margin: 0 0 4px 20px; } .q-prompt::after { content: ''; display: block; clear: both; }
