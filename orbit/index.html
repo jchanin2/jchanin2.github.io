@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muffin in Space — Fraction Missions</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <button id="btn-mute" class="sfx-toggle" title="Sound">🔉</button>
+
+  <!-- MENU -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu">
+      <div class="menu-head">
+        <div class="title-art">
+          <svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs><radialGradient id="sp" cx="0.75" cy="0.1" r="1"><stop offset="0" stop-color="#2b3a8c"/><stop offset="1" stop-color="#0b1030"/></radialGradient></defs>
+            <rect width="360" height="170" rx="14" fill="url(#sp)"/>
+            <g fill="#fff"><circle cx="30" cy="24" r="1.6"/><circle cx="84" cy="52" r="1.1"/><circle cx="140" cy="18" r="1.4"/><circle cx="212" cy="40" r="1.1"/><circle cx="330" cy="96" r="1.5"/><circle cx="52" cy="110" r="1.2"/><circle cx="252" cy="128" r="1.3"/><circle cx="188" cy="150" r="1.1"/><circle cx="118" cy="140" r="1.4"/></g>
+            <circle cx="296" cy="42" r="26" fill="#c1502e"/><path d="M274 34 Q296 26 318 36" stroke="#8f3620" stroke-width="4" fill="none"/><circle cx="288" cy="52" r="5" fill="#8f3620"/><circle cx="306" cy="30" r="3" fill="#e07a52"/>
+            <ellipse cx="60" cy="150" rx="70" ry="22" fill="#3d6fd1"/><path d="M10 146 Q40 132 74 140 Q100 146 122 138" stroke="#59b36b" stroke-width="9" fill="none" stroke-linecap="round"/>
+            <g transform="translate(176,92) rotate(-28)">
+              <path d="M-62 -8 L-92 0 L-62 8 Z" fill="#ffc53d"/><path d="M-60 -5 L-78 0 L-60 5 Z" fill="#e8590c"/>
+              <path d="M-40 -22 L-62 -34 L-52 -14 Z" fill="#e8590c" stroke="#1b2140" stroke-width="2.5"/><path d="M-40 22 L-62 34 L-52 14 Z" fill="#e8590c" stroke="#1b2140" stroke-width="2.5"/>
+              <path d="M-58 -18 H22 Q58 -14 70 0 Q58 14 22 18 H-58 Q-64 0 -58 -18 Z" fill="#fbfbff" stroke="#1b2140" stroke-width="2.5"/>
+              <path d="M38 -17 Q60 -12 70 0 Q60 12 38 17 Z" fill="#e8590c" stroke="#1b2140" stroke-width="2.5"/>
+              <circle cx="4" cy="0" r="14" fill="#bfe6f5" stroke="#1b2140" stroke-width="2.5"/>
+              <g transform="rotate(28 4 0)"><ellipse cx="4" cy="1" rx="9" ry="7.5" fill="#a0794c"/><ellipse cx="4" cy="4" rx="5" ry="3.4" fill="#b8935a"/><circle cx="0.5" cy="-1.5" r="1.3" fill="#2c1810"/><circle cx="7.5" cy="-1.5" r="1.3" fill="#2c1810"/><ellipse cx="4" cy="2.6" rx="1.8" ry="1.2" fill="#2c1810"/></g>
+              <rect x="-44" y="-18" width="8" height="36" fill="#3355cc"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="kicker">FRACTION MISSIONS · MULTIPLY, DIVIDE, AREA &amp; VOLUME</div>
+          <h1>Muffin <span>in Space</span></h1>
+          <p class="sub">Commander Muffin needs a flight engineer. No clock — but every careless answer uses up <b>oxygen</b>. Pick the right calculation, show the work, and <b>label the answer</b>, or Mission Control has to send a refill.</p>
+        </div>
+      </div>
+      <div id="route-list" class="route-list"></div>
+      <div class="rules">
+        <div class="rule"><i>✅</i><span><b class="up">+6% oxygen</b>Clean task: all right on the first check</span></div>
+        <div class="rule"><i>⚠️</i><span><b class="down">up to −14%</b>Wrong step, wrong answer or wrong label</span></div>
+        <div class="rule"><i>🐾</i><span><b class="down">−3% oxygen</b>Ask Muffin for the first step</span></div>
+        <div class="rule"><i>🆘</i><span><b class="down">−1 ★</b>An empty tank needs an emergency refill</span></div>
+      </div>
+      <div class="menu-foot">
+        <button id="btn-print" class="btn btn-ghost">🖨 Printable practice sheet (paper, with answer key)</button>
+        <a href="../#grade6" class="link">← Back to Math Games</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAY -->
+  <div id="screen-play" class="screen">
+    <div class="top">
+      <button id="btn-back" class="btn-nav" title="Back to mission select">←</button>
+      <span id="route-title" class="route-title"></span>
+      <div class="hud">
+        <div class="hud-cell"><span class="hud-l">CLEAN TASKS</span><span id="hud-clean" class="hud-v">0</span></div>
+        <div class="fuel" id="fuel">
+          <span class="hud-l">OXYGEN</span>
+          <div class="fuel-bar"><i id="fuel-fill"></i><b style="left:25%"></b><b style="left:50%"></b><b style="left:75%"></b></div>
+          <span id="fuel-pct" class="fuel-pct">85%</span>
+          <span id="fuel-delta" class="fuel-delta"></span>
+        </div>
+      </div>
+    </div>
+    <div class="route"><div class="track"><div class="track-line"></div><div id="stops" class="stops"></div><div id="van" class="van">🚀</div></div></div>
+
+    <div class="card">
+      <div class="q-head"><span id="q-place" class="q-place"></span><span id="q-tag" class="q-tag"></span><span id="q-rubric" class="q-rubric"></span></div>
+      <div id="q-prompt" class="q-prompt"></div>
+      <div id="q-visual"></div>
+      <div id="q-body" class="q-body"></div>
+      <div id="q-hint" class="q-hint" style="display:none;"></div>
+      <div id="q-model" class="q-model" style="display:none;"></div>
+    </div>
+    <div class="dock">
+      <div id="fb" class="fb"></div>
+      <div class="dock-btns">
+        <button id="btn-hint" class="btn btn-ghost">🐾 Ask Muffin <small>−3% oxygen</small></button>
+        <button id="btn-show" class="btn btn-ghost" style="display:none;">Show me</button>
+        <button id="btn-check" class="btn btn-go">Check ✓</button>
+        <button id="btn-next" class="btn btn-drive" style="display:none;">Next task →</button>
+      </div>
+      <div class="kbd">Type fractions as <b>3/4</b> and mixed numbers as <b>1 1/2</b> · <b>Tab</b> next box · <b>← →</b> or click to pick · <b>Enter</b> check / next</div>
+    </div>
+  </div>
+
+  <!-- LOW OXYGEN OVERLAY -->
+  <div id="tow" class="overlay" style="display:none;">
+    <div class="tow-card">
+      <div class="tow-icon">🆘</div>
+      <h2>Oxygen tank empty!</h2>
+      <p>Too many careless answers. Mission Control sends an emergency refill and tops the tank up to <b>35%</b>. Each refill costs one ⭐ at the end of the mission.</p>
+      <p class="tow-tip">Oxygen tip: a clean task (everything right on the first check) <b>adds</b> oxygen. Slow down, write the calculation, label the answer.</p>
+      <button id="btn-tow" class="btn btn-go">Back to the mission</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" class="screen">
+    <div class="postcard">
+      <div class="pc-stamp" id="res-stamp"></div>
+      <div class="pc-greet">MISSION REPORT · ARRIVED AT</div>
+      <h2 id="res-title"></h2>
+      <div id="res-stars" class="res-stars"></div>
+      <div class="res-row">
+        <div class="res-cell"><b id="res-pct"></b><span id="res-pts"></span></div>
+        <div class="res-cell"><b id="res-fuel"></b><span>oxygen left</span></div>
+        <div class="res-cell"><b id="res-clean"></b><span>clean tasks</span></div>
+        <div class="res-cell"><b id="res-tows"></b><span>refills</span></div>
+      </div>
+      <h3>Task by task</h3>
+      <div id="res-qs" class="res-qs"></div>
+      <h3>Where the oxygen leaked</h3>
+      <div id="res-lost" class="res-lost"></div>
+      <p id="res-verdict" class="res-verdict"></p>
+      <div class="res-btns">
+        <button id="btn-again" class="btn btn-go">Fly it again (new problems)</button>
+        <button id="btn-menu" class="btn btn-ghost dark">Mission select</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="items.js?v=1"></script>
+  <script src="sfx.js?v=1"></script>
+  <script src="game.js?v=1"></script>
+</body>
+</html>
